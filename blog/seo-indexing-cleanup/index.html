@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dọn dẹp chỉ mục: xử lý trang không được Google index</title>
+<meta name="description" content="Đọc báo cáo Lập chỉ mục trang trong Search Console và xử lý từng lý do: chưa được index, 404, canonical, noindex, lỗi 5xx.">
+<link rel="canonical" href="https://phanminhhoang-seo.github.io/blog/seo-indexing-cleanup/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="alternate" hreflang="vi" href="https://phanminhhoang-seo.github.io/blog/seo-indexing-cleanup/">
+<link rel="alternate" hreflang="en" href="https://phanminhhoang-seo.github.io/en/blog/seo-indexing-cleanup/">
+<link rel="alternate" hreflang="x-default" href="https://phanminhhoang-seo.github.io/blog/seo-indexing-cleanup/">
+<meta name="author" content="Phan Minh Hoàng">
+<meta name="google-site-verification" content="jV5T6tBim5ONz3laX3moZ_DpcAECrd0kBBYcekpnZpQ">
+<meta property="og:site_name" content="Phan Minh Hoàng SEO">
+<meta name="application-name" content="Phan Minh Hoàng SEO">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Dọn dẹp chỉ mục: xử lý trang không được Google index">
+<meta property="og:description" content="Đọc báo cáo Lập chỉ mục trang trong Search Console và xử lý từng lý do: chưa được index, 404, canonical, noindex, lỗi 5xx.">
+<meta property="og:url" content="https://phanminhhoang-seo.github.io/blog/seo-indexing-cleanup/">
+<meta property="og:image" content="https://phanminhhoang-seo.github.io/phan-minh-hoang.png">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:locale:alternate" content="en_US">
+
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f7f8fa">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/be-vietnam-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/be-vietnam-pro-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/be-vietnam-pro-vietnamese-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+<meta property="article:published_time" content="2025-06-12">
+<meta property="article:modified_time" content="2026-11-13">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":"https://phanminhhoang-seo.github.io/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://phanminhhoang-seo.github.io/blog/"},{"@type":"ListItem","position":3,"name":"Dọn dẹp chỉ mục","item":"https://phanminhhoang-seo.github.io/blog/seo-indexing-cleanup/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Dọn dẹp chỉ mục (Indexing Cleanup): xử lý từng lý do trang không được Google index","description":"Đọc báo cáo Lập chỉ mục trang trong Search Console và xử lý từng lý do: chưa được index, 404, canonical, noindex, lỗi 5xx.","url":"https://phanminhhoang-seo.github.io/blog/seo-indexing-cleanup/","mainEntityOfPage":"https://phanminhhoang-seo.github.io/blog/seo-indexing-cleanup/","inLanguage":"vi","datePublished":"2025-06-12","dateModified":"2026-11-13","image":"https://phanminhhoang-seo.github.io/phan-minh-hoang.png","author":{"@type":"Person","@id":"https://phanminhhoang-seo.github.io/#person","name":"Phan Minh Hoàng","url":"https://phanminhhoang-seo.github.io/"},"publisher":{"@id":"https://phanminhhoang-seo.github.io/#person"},"isPartOf":{"@type":"Blog","url":"https://phanminhhoang-seo.github.io/blog/"},"about":[{"@type":"Thing","name":"Google Search Console","sameAs":"https://en.wikipedia.org/wiki/Google_Search_Console"},{"@type":"Thing","name":"Search engine indexing","sameAs":"https://en.wikipedia.org/wiki/Search_engine_indexing"}],"mentions":[{"@type":"Thing","name":"Googlebot","sameAs":"https://en.wikipedia.org/wiki/Googlebot"},{"@type":"Thing","name":"Search engine optimization","sameAs":"https://en.wikipedia.org/wiki/Search_engine_optimization"}],"wordCount":1444,"articleSection":"SEO"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Bao lâu thì trang được index lại sau khi sửa?","acceptedAnswer":{"@type":"Answer","text":"Không có thời gian cố định. Với site nhỏ thường vài ngày đến vài tuần sau khi Google thu thập lại. Yêu cầu lập chỉ mục trong công cụ Kiểm tra URL có thể giúp Google thu thập sớm hơn nhưng không đảm bảo trang được index."}},{"@type":"Question","name":"Có nên xoá hết các trang không được index không?","acceptedAnswer":{"@type":"Answer","text":"Không. Hãy phân loại trước: trang trùng ý định thì gộp, trang sinh tự động không có giá trị thì noindex, trang có giá trị thì cải thiện. Xoá hàng loạt khi chưa phân loại dễ mất những trang có backlink hoặc từng có traffic."}},{"@type":"Question","name":"404 có làm site bị giảm thứ hạng không?","acceptedAnswer":{"@type":"Answer","text":"Theo Google, 404 ở những trang đã xoá không làm ảnh hưởng các trang còn lại. Chỉ cần xử lý khi URL lỗi là trang quan trọng, có backlink hoặc đang được link nội bộ trỏ tới."}}]}</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-WF7PFV41D7');addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-WF7PFV41D7';document.head.appendChild(s)},1500)});</script>
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua đến nội dung chính</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/">Phan Minh Hoàng <span>SEO</span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"><span></span></span>Menu</button>
+<nav class="site-nav" id="site-nav" aria-label="Điều hướng chính"><ul class="nav-list"><li><a href="/dich-vu/">Dịch vụ</a></li><li><a href="/#kinh-nghiem">Kinh nghiệm</a></li><li><a href="/#du-an">Dự án</a></li><li><a href="/blog/" aria-current="page">Blog</a></li><li><a href="/#lien-he">Liên hệ</a></li><li><a class="lang" href="/en/blog/seo-indexing-cleanup/" hreflang="en" lang="en">English</a></li></ul></nav>
+</div>
+</header>
+<main id="main"><nav class="crumbs wrap" aria-label="Breadcrumb"><ol><li><a href="/">Trang chủ</a></li><li><a href="/blog/">Blog</a></li><li aria-current="page">Dọn dẹp chỉ mục</li></ol></nav><article class="wrap" aria-labelledby="post-t">
+<header class="post-head"><h1 id="post-t">Dọn dẹp chỉ mục (Indexing Cleanup): xử lý từng lý do trang không được Google index</h1>
+<div class="author"><img src="/images/phan-minh-hoang-56.webp" width="44" height="44" alt=""><div>
+<p class="a-name"><a href="/" rel="author">Phan Minh Hoàng</a></p>
+<p class="a-role">Chuyên gia SEO và GEO, SEO Leader tại Forza</p>
+<p class="a-meta">Đăng <time datetime="2025-06-12">12/06/2025</time>, cập nhật <time datetime="2026-11-13">13/11/2026</time>. 7 phút đọc.</p>
+</div></div></header>
+<div class="prose">
+<p class="lead">Trang không được index thì không thể có thứ hạng. Bài này đi qua từng lý do Google đưa ra trong báo cáo Lập chỉ mục trang (Page indexing) của Search Console: lý do nào là lỗi thật, lý do nào là bình thường, và nên xử lý theo thứ tự nào.</p>
+<nav class="toc" aria-labelledby="toc-t"><h2 id="toc-t">Mục lục</h2><ol><li><a href="#doc-duoc-noi-dung">Google và bot AI có đọc được nội dung của bạn không?</a></li><li><a href="#doc-bao-cao">Đọc báo cáo Lập chỉ mục trang đúng cách</a></li><li><a href="#tung-ly-do">Xử lý từng lý do không được lập chỉ mục</a></li><li><a href="#tom-tat">Bảng tóm tắt</a></li><li><a href="#quy-trinh">Quy trình dọn chỉ mục hằng tháng</a></li><li><a href="#faq">Câu hỏi thường gặp</a></li><li><a href="#refs">Tài liệu tham khảo</a></li></ol></nav>
+<section id="doc-duoc-noi-dung">
+<h2>1. Google và bot AI có đọc được nội dung của bạn không?</h2>
+<p>Đây là bước kiểm tra đầu tiên. Nếu nội dung chính không có trong HTML mà máy chủ trả về, mọi tối ưu khác đều vô nghĩa.</p>
+<p>Nhiều website dựng nội dung bằng JavaScript sau khi trang tải xong (client-side rendering). Googlebot có chạy JavaScript, nhưng việc kết xuất (rendering) diễn ra ở bước sau và tốn tài nguyên hơn. Với bot của công cụ AI, tình hình khó hơn: theo khảo sát của Vercel (12/2024), bot của OpenAI, Anthropic, Perplexity và Meta tải file JavaScript nhưng không chạy. Chỉ Gemini (dùng hạ tầng của Google) và Applebot là kết xuất được JavaScript.</p>
+<h3>Cách kiểm tra</h3>
+<ol>
+<li>Mở trang, bấm <code>Ctrl + U</code> để xem mã nguồn gốc. Tìm một câu trong nội dung chính.</li>
+<li>Hoặc mở DevTools (<code>F12</code>), tab Network, tải lại trang, bấm vào request đầu tiên và xem tab Response.</li>
+<li>Trong Search Console, dùng Kiểm tra URL (URL Inspection), chọn "Xem trang đã thu thập dữ liệu" để xem HTML Google nhận được.</li>
+</ol>
+<p>Nếu chỉ thấy một khung trống như dưới đây thì bot không thấy nội dung:</p>
+<pre><code>&lt;body&gt;
+  &lt;div id="root"&gt;&lt;/div&gt;
+  &lt;script src="/bundle.js"&gt;&lt;/script&gt;
+&lt;/body&gt;</code></pre>
+<h3>Cách xử lý</h3>
+<ul>
+<li>Chuyển sang kết xuất phía máy chủ (SSR) hoặc tạo trang tĩnh (SSG) với các framework như Next.js, Nuxt, SvelteKit, Astro.</li>
+<li>Kết xuất động (dynamic rendering) bằng công cụ như Prerender.io chỉ là giải pháp tạm. Google ghi rõ đây không phải hướng nên dùng lâu dài.</li>
+</ul>
+</section>
+
+<section id="doc-bao-cao">
+<h2>2. Đọc báo cáo Lập chỉ mục trang đúng cách</h2>
+<p>Báo cáo này trước đây tên là Index Coverage, với nhóm "Excluded". Bản hiện tại chia URL thành "Đã lập chỉ mục" và "Chưa lập chỉ mục", kèm lý do cho từng nhóm.</p>
+<p>Điều quan trọng nhất: <strong>không phải lý do nào cũng là lỗi</strong>. Google nói rõ một số trạng thái là bình thường. Vì vậy trước khi sửa, hãy lọc báo cáo theo sitemap (chọn "Tất cả các trang đã gửi") để chỉ xem những URL bạn thực sự muốn được index. URL nằm ngoài sitemap mà không được index thường là nhiễu.</p>
+</section>
+
+<section id="tung-ly-do">
+<h2>3. Xử lý từng lý do không được lập chỉ mục</h2>
+
+<h3 id="crawled">3.1. Đã thu thập dữ liệu – hiện chưa được lập chỉ mục</h3>
+<p>Tên tiếng Anh: <em>Crawled – currently not indexed</em>. Google đã đọc trang nhưng quyết định chưa đưa vào chỉ mục. Theo Google, đây là thông báo phổ biến và không nhất thiết là lỗi, vì Google không index mọi trang trên web.</p>
+<h4>Nên kiểm tra gì</h4>
+<ul>
+<li>Trang có thêm thông tin gì mới so với những trang đã được index, trên site bạn và trên các site khác?</li>
+<li>Trang có trùng hoặc gần trùng ý định tìm kiếm với một trang khác của chính bạn không?</li>
+<li>Đây có phải trang sinh tự động: bộ lọc, thẻ (tag), phân trang, kết quả tìm kiếm nội bộ?</li>
+<li>Trang có được liên kết từ những trang liên quan, và có trong sitemap không?</li>
+</ul>
+<p>Không có ngưỡng số từ hay số link nội bộ tối thiểu nào được Google công bố. Đếm từ không giúp chẩn đoán. Câu hỏi đúng là trang có đáng để Google lưu thêm một bản hay không.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Bảng xử lý trang đã thu thập nhưng chưa index">
+<table><thead><tr><th>Tình huống</th><th>Cách xử lý</th></tr></thead><tbody>
+<tr><td>Trang trùng ý định với một trang mạnh hơn</td><td>Gộp nội dung vào trang mạnh hơn, chuyển hướng 301</td></tr>
+<tr><td>Trang sinh tự động, không có giá trị tìm kiếm</td><td>Gắn noindex hoặc bỏ khỏi sitemap và giảm link trỏ tới</td></tr>
+<tr><td>Trang có giá trị nhưng chưa khác biệt</td><td>Bổ sung thông tin riêng (số liệu, ví dụ, kinh nghiệm thực tế), thêm link từ trang liên quan</td></tr>
+<tr><td>Trang quan trọng với doanh thu (dịch vụ, sản phẩm)</td><td>Cải thiện nội dung rồi dùng Kiểm tra URL để yêu cầu lập chỉ mục</td></tr>
+</tbody></table></div>
+
+<h3 id="discovered">3.2. Đã phát hiện – hiện chưa được lập chỉ mục</h3>
+<p>Tên tiếng Anh: <em>Discovered – currently not indexed</em>. Google đã biết URL nhưng chưa thu thập. Google giải thích thường là do lần thu thập bị dời lại để tránh làm quá tải máy chủ. Trên site nhỏ, trạng thái này kéo dài thường cho thấy Google chưa coi URL đó là ưu tiên.</p>
+<h4>Cách xử lý</h4>
+<ul>
+<li>Thêm link tới URL từ những trang Google thu thập thường xuyên: trang chủ, menu, bài viết liên quan.</li>
+<li>Đưa URL vào sitemap với ngày cập nhật (<code>lastmod</code>) chính xác.</li>
+<li>Giảm số URL ít giá trị (tham số, thẻ, trang lọc) để Google tập trung thu thập trang quan trọng.</li>
+<li>Kiểm tra tốc độ phản hồi của máy chủ nếu số URL ở trạng thái này lớn.</li>
+</ul>
+
+<h3 id="404">3.3. Không tìm thấy (404)</h3>
+<p>Google nói rõ: 404 không nhất thiết là vấn đề nếu trang đã bị xoá mà không có trang thay thế. Lỗi 404 ở một số URL không làm giảm thứ hạng của các trang còn lại.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Bảng xử lý lỗi 404">
+<table><thead><tr><th>Tình huống</th><th>Cách xử lý</th></tr></thead><tbody>
+<tr><td>Trang đã chuyển sang URL mới</td><td>Chuyển hướng 301 tới URL mới</td></tr>
+<tr><td>URL cũ có backlink từ bên ngoài</td><td>301 tới trang có nội dung tương đương gần nhất</td></tr>
+<tr><td>Trang đã xoá, không có trang thay thế</td><td>Để 404 hoặc trả 410. Cả hai đều khiến Google bỏ URL khỏi chỉ mục; 410 nói rõ là xoá vĩnh viễn</td></tr>
+<tr><td>Link nội bộ đang trỏ tới URL lỗi</td><td>Sửa link nội bộ, không cần chuyển hướng</td></tr>
+</tbody></table></div>
+
+<h3 id="alternate">3.4. Trang thay thế có thẻ chính tắc thích hợp</h3>
+<p>Tên tiếng Anh: <em>Alternate page with proper canonical tag</em>. Trang này trỏ canonical về một trang khác đã được index. Google nói không cần làm gì. Chỉ kiểm tra khi trang được chọn làm chính tắc là sai, ví dụ:</p>
+<ul>
+<li>URL có và không có dấu gạch chéo cuối: <code>/page</code> và <code>/page/</code>.</li>
+<li>URL có tham số theo dõi như <code>?utm_source=</code>.</li>
+<li>Trang đích quảng cáo trùng nội dung với trang SEO.</li>
+</ul>
+<p>Khi đó, sửa thẻ canonical và cho toàn bộ link nội bộ trỏ thẳng tới bản chính tắc.</p>
+
+<h3 id="noindex">3.5. Bị loại trừ bởi thẻ noindex</h3>
+<p>Trang có thẻ <code>&lt;meta name="robots" content="noindex"&gt;</code>. Câu hỏi duy nhất là thẻ này có chủ đích hay không.</p>
+<ul>
+<li>Lọc URL có noindex bằng Screaming Frog.</li>
+<li>Đối chiếu với dữ liệu hiệu suất trong Search Console và backlink để tìm trang từng có traffic hoặc có link mà bị gắn nhầm.</li>
+<li>Với trang trùng nội dung, cân nhắc dùng canonical thay vì noindex để gom tín hiệu về trang chính.</li>
+</ul>
+
+<h3 id="5xx">3.6. Lỗi máy chủ (5xx)</h3>
+<p>Khi máy chủ trả lỗi 5xx lặp lại, Google giảm tốc độ thu thập toàn site. Đây là lỗi cần xử lý sớm.</p>
+<ul>
+<li>Đọc log máy chủ để xem lỗi xảy ra ở nhóm URL nào, vào thời điểm nào.</li>
+<li>Nếu lỗi nằm ở URL sinh từ bộ lọc hoặc tham số (ví dụ <code>/danh-muc/giay?gia=0-999999</code>), sửa cách sinh URL hoặc chặn thu thập nhóm đó.</li>
+</ul>
+
+<h3 id="duplicate">3.7. Trùng lặp, người dùng chưa chọn trang chính tắc</h3>
+<p>Tên tiếng Anh: <em>Duplicate without user-selected canonical</em>. Google nói đây không phải lỗi: Google không hiển thị các trang trùng nhau nên tự chọn một trang. Chỉ cần xử lý khi Google chọn sai trang:</p>
+<ul>
+<li>Khai báo canonical rõ ràng trên các trang trùng.</li>
+<li>Cho link nội bộ trỏ về trang bạn muốn giữ.</li>
+<li>Nếu hai trang phục vụ cùng một ý định, gộp lại và chuyển hướng 301.</li>
+</ul>
+</section>
+
+<section id="tom-tat">
+<h2>4. Bảng tóm tắt</h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Bảng tóm tắt các lý do không được lập chỉ mục">
+<table><thead><tr><th>Lý do trong Search Console</th><th>Có phải lỗi?</th><th>Việc cần làm</th></tr></thead><tbody>
+<tr><td>Đã thu thập – chưa lập chỉ mục</td><td>Không hẳn</td><td>Gộp, cải thiện hoặc noindex tuỳ giá trị của trang</td></tr>
+<tr><td>Đã phát hiện – chưa lập chỉ mục</td><td>Không hẳn</td><td>Thêm link nội bộ, sitemap, giảm URL ít giá trị</td></tr>
+<tr><td>Không tìm thấy (404)</td><td>Chỉ khi trang quan trọng</td><td>301 nếu có trang thay thế, sửa link nội bộ</td></tr>
+<tr><td>Trang thay thế có canonical thích hợp</td><td>Không</td><td>Chỉ kiểm tra khi canonical sai</td></tr>
+<tr><td>Bị loại trừ bởi noindex</td><td>Tuỳ chủ đích</td><td>Gỡ noindex nếu gắn nhầm</td></tr>
+<tr><td>Lỗi máy chủ (5xx)</td><td>Có</td><td>Sửa lỗi máy chủ, chặn URL sinh lỗi</td></tr>
+<tr><td>Trùng lặp, chưa chọn canonical</td><td>Không</td><td>Khai báo canonical nếu Google chọn sai</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="quy-trinh">
+<h2>5. Quy trình dọn chỉ mục hằng tháng</h2>
+<ol>
+<li>Xuất danh sách URL chưa được lập chỉ mục, lọc theo sitemap.</li>
+<li>Ưu tiên nhóm có lỗi thật (5xx, noindex nhầm, 404 ở trang quan trọng), sau đó tới các trang quan trọng bị "đã phát hiện" hoặc "đã thu thập" nhưng chưa index.</li>
+<li>Xử lý theo từng nhóm, không sửa lẻ từng URL.</li>
+<li>Bấm "Xác thực bản sửa lỗi" trong Search Console cho nhóm đã xử lý.</li>
+<li>Theo dõi xu hướng số trang được index qua từng tháng thay vì từng ngày.</li>
+</ol>
+</section>
+<section id="faq" aria-labelledby="faq-t"><h2 id="faq-t">Câu hỏi thường gặp</h2><details><summary>Bao lâu thì trang được index lại sau khi sửa?</summary><p>Không có thời gian cố định. Với site nhỏ thường vài ngày đến vài tuần sau khi Google thu thập lại. Yêu cầu lập chỉ mục trong công cụ Kiểm tra URL có thể giúp Google thu thập sớm hơn nhưng không đảm bảo trang được index.</p></details><details><summary>Có nên xoá hết các trang không được index không?</summary><p>Không. Hãy phân loại trước: trang trùng ý định thì gộp, trang sinh tự động không có giá trị thì noindex, trang có giá trị thì cải thiện. Xoá hàng loạt khi chưa phân loại dễ mất những trang có backlink hoặc từng có traffic.</p></details><details><summary>404 có làm site bị giảm thứ hạng không?</summary><p>Theo Google, 404 ở những trang đã xoá không làm ảnh hưởng các trang còn lại. Chỉ cần xử lý khi URL lỗi là trang quan trọng, có backlink hoặc đang được link nội bộ trỏ tới.</p></details></section>
+<section id="refs" aria-labelledby="refs-t"><h2 id="refs-t">Tài liệu tham khảo</h2><ul><li>Báo cáo Lập chỉ mục trang – Google Search Console Help</li><li>JavaScript SEO basics – Google Search Central</li><li>Dynamic rendering as a workaround – Google Search Central</li><li>Consolidate duplicate URLs – Google Search Central</li><li>HTTP status codes and network errors – Google Search Central</li><li>The rise of the AI crawler – Vercel (12/2024)</li></ul></section>
+</div>
+<footer class="post-foot"><h2>Đọc tiếp</h2><ul><li><a href="/blog/semantic-search-seo/">Semantic Search trong SEO: tối ưu theo ý định tìm kiếm và thực thể</a></li><li><a href="/dich-vu/seo/">Dịch vụ SEO</a></li><li><a href="/blog/">Tất cả bài viết</a></li></ul></footer>
+</article></main>
+<footer class="site-footer"><div class="wrap"><nav aria-label="Liên kết cuối trang"><ul class="foot-links"><li><a href="/dich-vu/seo/">Dịch vụ SEO</a></li><li><a href="/dich-vu/geo/">Dịch vụ GEO</a></li><li><a href="/dich-vu/mentor-seo/">Khoá học SEO 1 kèm 1</a></li><li><a href="/dich-vu/khoa-hoc-geo/">Khoá học GEO</a></li><li><a href="/blog/">Blog</a></li><li><a href="/#lien-he">Liên hệ</a></li></ul></nav><p class="foot-loc">Phan Minh Hoàng SEO – TP. Hồ Chí Minh, Việt Nam</p><p>© 2026 Phan Minh Hoàng. Cập nhật 11/2026.</p></div></footer>
+<script src="/js/main.js" defer></script>
+</body>
+</html>
