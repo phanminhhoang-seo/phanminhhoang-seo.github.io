@@ -520,3 +520,5 @@ main:has(#f-seo:checked) .blog-list:not([data-cl="seo"]) { display: none; }
   .cb-panel { right: 0; bottom: 0; width: 100vw; height: min(85vh, 100dvh); border-radius: 16px 16px 0 0; }
 }
 @media print { .cb-btn, .cb-panel { display: none !important; } }
+
+.prose .update { background: var(--paper); border-left: 3px solid var(--ctr); border-radius: 6px; padding: 10px 14px; font-size: .95rem; }
