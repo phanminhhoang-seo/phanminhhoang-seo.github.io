@@ -1,0 +1,854 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SEO Hub – demo hệ thống theo dõi dự án SEO</title><meta name="robots" content="noindex,nofollow">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: admin console — fixed left sidebar (role-aware nav) + work area; summary before detail; collapses to top nav on phones */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --surface-2:#F8F9FC; --ink:#131A2B; --muted:#5A6378; --faint:#8A92A6; --line:#E0E4EE;
+  --accent:#2C49D6; --accent-soft:#E7EBFD; --accent-ink:#FFFFFF;
+  --ok:#1E8752; --ok-soft:#E3F4EA; --warn:#A86A12; --warn-soft:#FBF0DC; --bad:#C3362B; --bad-soft:#FBE6E3;
+  --c1:#2C49D6; --c2:#0E8A86; --c3:#C2662A; --c4:#8A4FC2; --c5:#7C8597;
+  --shadow:0 8px 28px rgba(19,26,43,.12);
+  --f-ui:"Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-num:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1320; --surface:#161C2B; --surface-2:#1B2233; --ink:#E7EAF3; --muted:#A0A8BC; --faint:#737C92; --line:#283149;
+  --accent:#8199FF; --accent-soft:#1F2850; --accent-ink:#0E1320;
+  --ok:#4CC488; --ok-soft:#14301F; --warn:#E6AB4D; --warn-soft:#33270F; --bad:#F2695C; --bad-soft:#3A1A17;
+  --c1:#8199FF; --c2:#3CC7C0; --c3:#EE9455; --c4:#B98BEE; --c5:#97A0B4; --shadow:0 8px 28px rgba(0,0,0,.45); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0E1320; --surface:#161C2B; --surface-2:#1B2233; --ink:#E7EAF3; --muted:#A0A8BC; --faint:#737C92; --line:#283149;
+  --accent:#8199FF; --accent-soft:#1F2850; --accent-ink:#0E1320;
+  --ok:#4CC488; --ok-soft:#14301F; --warn:#E6AB4D; --warn-soft:#33270F; --bad:#F2695C; --bad-soft:#3A1A17;
+  --c1:#8199FF; --c2:#3CC7C0; --c3:#EE9455; --c4:#B98BEE; --c5:#97A0B4; --shadow:0 8px 28px rgba(0,0,0,.45); color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:14px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 48px}
+h1,h2,h3{margin:0;text-wrap:balance}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.mark{width:38px;height:38px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:.02em;flex:none}
+[hidden]{display:none!important}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff!important;flex:none}
+.av.lg{width:56px;height:56px;font-size:20px}
+
+/* ---------- login ---------- */
+.login{max-width:720px;margin:4vh auto 0;display:flex;flex-direction:column;gap:20px}
+.login-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:20px;box-shadow:var(--shadow)}
+.login-head{display:flex;gap:14px;align-items:center}
+.login-head h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.login-head p{margin:0;color:var(--muted);font-size:13.5px}
+.acc-group{display:flex;flex-direction:column;gap:8px}
+.acc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.acc{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);cursor:pointer}
+.acc:hover{border-color:var(--accent);background:var(--accent-soft)}
+.acc b{display:block;font-size:14.5px}
+.acc span{color:var(--muted);font-size:12.5px}
+.acc.lead{border-color:var(--accent)}
+.login-note{color:var(--faint);font-size:12.5px;margin:0;text-align:center}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);gap:20px;max-width:1380px;margin:0 auto;align-items:start}
+.side{position:sticky;top:max(20px, env(safe-area-inset-top, 0px));height:calc(100vh - 40px);display:flex;flex-direction:column;gap:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 12px;min-width:0}
+.side-brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+.side-brand b{display:block;font-size:15px}
+.side-brand span{color:var(--muted);font-size:12px}
+.nav{display:flex;flex-direction:column;gap:2px;flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;border:0;background:none;cursor:pointer;color:var(--muted);font-weight:600;font-size:14px;text-align:left;white-space:nowrap}
+.nav-item svg{width:18px;height:18px;flex:none}
+.nav-item:hover{background:var(--surface-2);color:var(--ink)}
+.nav-item[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.nav-item .count{margin-left:auto;background:var(--bad);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;font-family:var(--f-num)}
+.side-foot{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.me{display:flex;align-items:center;gap:10px;padding:0 4px;min-width:0}
+.me b{display:block;font-size:13.5px}
+.me span{color:var(--muted);font-size:12px}
+.scope{font-size:12px;color:var(--muted);background:var(--surface-2);border-radius:8px;padding:8px 10px}
+.btn-ghost{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+.btn-ghost:hover{color:var(--ink);border-color:var(--faint)}
+.btn-ghost svg{width:16px;height:16px}
+@media (max-width:880px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;padding:12px;gap:12px}
+  .nav{flex-direction:row;overflow-x:auto;scrollbar-width:none}
+  .nav-item .count{margin-left:4px}
+  .side-foot{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:10px}
+  .scope{display:none}
+}
+
+.main{display:flex;flex-direction:column;gap:18px;min-width:0}
+.pagehead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+.pagehead h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.pagehead p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.period{color:var(--muted);font-size:13px}
+.period strong{color:var(--ink);font-weight:600}
+.sample{display:flex;gap:10px;align-items:flex-start;background:var(--warn-soft);border:1px solid color-mix(in srgb, var(--warn) 35%, transparent);border-radius:var(--r);padding:9px 14px;font-size:12.5px}
+.sample b{color:var(--warn);white-space:nowrap}
+
+/* ---------- shared blocks ---------- */
+.view{display:flex;flex-direction:column;gap:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.panel-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin-bottom:14px}
+.panel-h h2{font-size:16px;font-weight:700}
+.panel-h p{margin:0;color:var(--muted);font-size:13px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.stat{background:var(--surface);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat .v{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-size:26px;font-weight:600;letter-spacing:-.02em}
+.stat .s{color:var(--muted);font-size:12.5px}
+.status-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.watch{background:var(--warn-soft);color:var(--warn)} .pill.alert{background:var(--bad-soft);color:var(--bad)}
+.pill.wait{background:var(--accent-soft);color:var(--accent)}
+.pill.plain{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)} .pill.plain::before{display:none}
+.chip{display:inline-block;font-size:12px;padding:3px 9px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
+.chip.n{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.delta{font-family:var(--f-num);font-size:12.5px;font-weight:600}
+.delta.up{color:var(--ok)} .delta.down{color:var(--bad)} .delta.flat{color:var(--muted)}
+
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:8px 14px;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.07)}
+.btn.sec{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.sec:hover{border-color:var(--accent);color:var(--accent);filter:none}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+
+.alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.alert-card{display:flex;flex-direction:column;gap:8px;padding:14px 14px 14px 16px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--warn);text-align:left;cursor:pointer;min-width:0}
+.alert-card.alert{border-left-color:var(--bad)}
+.alert-card:hover{background:var(--accent-soft)}
+.alert-card .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.alert-card h3{font-size:15px;font-weight:700}
+.alert-card p{margin:0;color:var(--muted);font-size:13px}
+.alert-card .go{color:var(--accent);font-size:12.5px;font-weight:600}
+
+.tbl-wrap{overflow-x:auto;margin:0 -18px;padding:0 18px}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover td{background:var(--surface-2)}
+tbody tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+.pname{font-weight:700}
+.psub{color:var(--muted);font-size:12px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;width:70px;display:inline-block;vertical-align:middle;margin-right:8px}
+.bar i{display:block;height:100%;border-radius:3px}
+svg text{font-family:var(--f-num)}
+
+.picker{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.pick{border:1px solid var(--line);background:var(--surface);padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.pick .dot{width:8px;height:8px;border-radius:50%}
+.pick[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.phead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.phead h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.phead .who{color:var(--muted);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:16px}
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:8px;background:var(--surface-2);min-width:0}
+.kpi .v{font-family:var(--f-num);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--muted);font-size:12px}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.kpis,.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+@media (max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.chart-wrap{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+.diag{display:flex;flex-direction:column;gap:12px}
+.diag-title{font-size:16px;font-weight:700;line-height:1.4}
+.conf{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.signals{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.sig{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.sig:last-child{border-bottom:0}
+.sig span:first-child{color:var(--muted)}
+.sig span:last-child{font-weight:600;text-align:right;font-family:var(--f-num);font-size:12.5px;max-width:240px}
+.action{background:var(--accent-soft);border-radius:8px;padding:12px 14px;font-size:13.5px}
+.action b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.note{color:var(--faint);font-size:12px;margin:0}
+
+.mix{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line)}
+.mix i{display:block;height:100%}
+.mixrows{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.mixrow{display:grid;grid-template-columns:96px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:13px}
+.mixrow .track{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.mixrow .track i{display:block;height:100%;border-radius:4px}
+
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.person{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;text-align:left;cursor:pointer}
+.person:hover{border-color:var(--accent)}
+.person.star{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
+.person .h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.person h3{font-size:16px;font-weight:700}
+.person .role{color:var(--muted);font-size:12px}
+.badge{font-size:11px;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.big{font-family:var(--f-num);font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.big small{font-size:14px;color:var(--muted);font-weight:500}
+.pmeta{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px}
+.pmeta div{display:flex;flex-direction:column}
+.pmeta span{color:var(--muted);font-size:11.5px}
+.pmeta b{font-family:var(--f-num);font-weight:600}
+.go-link{color:var(--accent);font-size:12.5px;font-weight:600}
+.rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.rule div{background:var(--surface-2);border-radius:8px;padding:12px 14px;font-size:13px}
+.rule b{display:block;margin-bottom:2px}
+
+.profile-head{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.profile-head h2{font-size:22px;font-weight:700}
+.profile-head .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+select,input[type="text"],input[type="date"],textarea{font:inherit;font-size:13.5px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%;min-width:0}
+textarea{resize:vertical;min-height:70px;font-family:var(--f-num);font-size:12.5px}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+.filters select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:6px 12px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+
+.log{display:flex;flex-direction:column;gap:8px}
+.entry{border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}
+.entry summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:86px 110px minmax(0,1fr) 150px 130px;gap:12px;align-items:center;padding:12px 14px}
+.entry summary::-webkit-details-marker{display:none}
+.entry summary:hover{background:var(--surface-2)}
+.entry[open] summary{border-bottom:1px solid var(--line)}
+.entry .date{font-family:var(--f-num);font-size:12.5px;color:var(--muted)}
+.entry .what b{display:block;font-size:13.5px}
+.entry .what span{color:var(--muted);font-size:12.5px}
+.res{font-size:12.5px;font-weight:600}
+.res.good{color:var(--ok)} .res.bad{color:var(--bad)} .res.neutral{color:var(--muted)}
+.bk{font-size:12px;color:var(--muted)}
+.bk.restored{color:var(--bad);font-weight:600}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+.diff div{min-width:0}
+.diff .lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.diff .before .lbl{color:var(--bad)} .diff .after .lbl{color:var(--ok)}
+.diff pre{margin:0;font-family:var(--f-num);font-size:12.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+.diff-foot{padding:0 14px 14px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px;color:var(--muted)}
+.two .entry summary{grid-template-columns:1fr auto;grid-template-areas:"what what" "date proj" "res bk"}
+.two .entry .date{grid-area:date} .two .entry .proj{grid-area:proj;justify-self:end} .two .entry .what{grid-area:what} .two .entry .res{grid-area:res} .two .entry .bk{grid-area:bk;justify-self:end}
+@media (max-width:820px){
+  .entry summary{grid-template-columns:1fr auto;grid-template-areas:"what what" "date proj" "res bk"}
+  .entry .date{grid-area:date} .entry .proj{grid-area:proj;justify-self:end} .entry .what{grid-area:what} .entry .res{grid-area:res} .entry .bk{grid-area:bk;justify-self:end}
+  .diff{grid-template-columns:1fr}
+}
+.empty{color:var(--muted);text-align:center;padding:24px;font-size:13px}
+
+/* task form */
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.field .lab{font-size:12.5px;font-weight:600;color:var(--muted)}
+.field.full{grid-column:1/-1}
+.check{display:flex;align-items:flex-start;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;cursor:pointer}
+.check input{margin-top:3px;accent-color:var(--accent)}
+.check b{display:block}
+.check span{color:var(--muted);font-size:12.5px}
+.form-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.err{color:var(--bad);font-size:12.5px;font-weight:600}
+@media (max-width:620px){.form{grid-template-columns:minmax(0,1fr)}}
+.actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+
+/* alerts page */
+.alist{display:flex;flex-direction:column;gap:10px}
+.acard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;background:var(--surface)}
+.acard.alert{border-left-color:var(--bad)}
+.acard.done{border-left-color:var(--line);opacity:.78}
+.acard .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--muted)}
+.acard h3{font-size:15px;font-weight:700;margin:6px 0 2px}
+.acard p{margin:0;color:var(--muted);font-size:13px}
+.acard .right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+@media (max-width:700px){.acard{grid-template-columns:minmax(0,1fr)}.acard .right{align-items:flex-start}}
+
+.toast{position:fixed;right:max(20px, calc(env(safe-area-inset-right, 0px) + 16px));bottom:calc(20px + env(safe-area-inset-bottom, 0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;font-size:13.5px;box-shadow:var(--shadow);z-index:50}
+@media (prefers-reduced-motion:no-preference){ .view{animation:fade .2s ease-out} @keyframes fade{from{opacity:.4}to{opacity:1}} }
+</style>
+
+<div id="login" class="login" hidden></div>
+<div id="shell" class="shell" hidden>
+  <aside class="side" id="side"></aside>
+  <div class="main">
+    <div class="pagehead" id="pagehead"></div>
+    <div class="sample" role="note"><b>Bản demo</b><span>Số liệu trên trang là dữ liệu mẫu để minh họa cách hệ thống hoạt động, không phản ánh kết quả thật của dự án hay hiệu suất thật của thành viên nào. Thao tác nhập task, nhận xử lý cảnh báo chỉ lưu tạm trong phiên xem.</span></div>
+    <main id="app"></main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* ================= sample data ================= */
+const WEEKS = 16;
+const START = new Date(2026, 6, 6);
+const TODAY = '2026-10-26';
+const TYPES = {
+  tech:{label:'Kỹ thuật',color:'var(--c1)'}, content:{label:'Nội dung',color:'var(--c2)'},
+  onpage:{label:'Onpage',color:'var(--c3)'}, offpage:{label:'Offpage',color:'var(--c4)'}, report:{label:'Báo cáo',color:'var(--c5)'}
+};
+const TKEYS = Object.keys(TYPES);
+const STATUS = {ok:'Ổn định', watch:'Cần chú ý', alert:'Báo động'};
+
+const USERS = [
+ {id:'minh', name:'Minh', role:'Leader', lead:true, color:'var(--accent)'},
+ {id:'binh', name:'Bình', role:'Senior', color:'var(--c2)'},
+ {id:'dung',  name:'Dũng',  role:'Senior', color:'var(--c3)'},
+ {id:'ha',   name:'Hà',   role:'Junior', color:'var(--c4)'},
+ {id:'chi', name:'Chi', role:'Junior', color:'var(--ok)'},
+ {id:'khang',  name:'Khang',  role:'Intern', color:'var(--c5)'}
+];
+
+const PROJECTS = [
+ {id:'alpha', name:'Alpha Home', owner:'Dũng', support:'Khang', status:'ok', base:3900, slope:.006, events:[{w:10,f:1.05}], noise:.05, seed:11, ctr:2.8, pos:7.2, top10:142, tasks:{done:14,total:15,mix:[5,3,4,1,2]},
+  diag:{short:'Điều hướng danh mục', title:'Danh mục giữ hạng tốt nhưng khách ít đi tiếp sang trang sản phẩm', conf:'Trung bình',
+   signals:[['Hạng danh mục máy rửa chén','Giữ top 4 suốt 12 tuần'],['Tỷ lệ đi tiếp sang sản phẩm','15% → 23% sau khi thêm bộ lọc'],['Phiên phải dùng ô tìm kiếm','16 / 945 phiên']],
+   action:'Nhân rộng khối lọc nhanh sang danh mục máy hút mùi, theo dõi tỷ lệ đi tiếp trong 4 tuần.'}},
+ {id:'beta', name:'Beta Furniture', owner:'Chi', support:'—', status:'ok', base:430, slope:.012, events:[{w:12,f:1.12}], noise:.07, seed:23, ctr:1.6, pos:9.4, top10:38, tasks:{done:16,total:16,mix:[2,5,6,1,2]},
+  diag:{short:'Tỷ lệ nhấp thấp', title:'Hiển thị cụm tủ bếp tăng nhưng tỷ lệ nhấp còn thấp', conf:'Trung bình',
+   signals:[['Lượt hiển thị cụm tủ bếp','+22% so với tháng 9'],['Tỷ lệ nhấp cụm tủ bếp','0.9% (trung bình site 2.1%)'],['Vị trí trung bình','4–8, đủ để có click']],
+   action:'Viết lại tiêu đề và mô tả 6 trang tủ bếp, đưa khoảng giá và thời gian thi công vào. Đợt 1 đã làm ngày 01/10.'}},
+ {id:'gamma', name:'Gamma Visa', owner:'Hà', support:'Bình', status:'watch', base:330, slope:-.004, events:[{w:12,f:1.03}], noise:.06, seed:37, ctr:0.6, pos:12.8, top10:64, tasks:{done:23,total:27,mix:[2,9,7,1,4]},
+  diag:{short:'Sai loại trang', title:'Google đang xem site như trang tin tức, chưa coi là bên cung cấp dịch vụ', conf:'Cao',
+   signals:[['Vị trí TB truy vấn tìm hiểu','4.5'],['Vị trí TB truy vấn tìm dịch vụ','31.7'],['Click blog : trang dịch vụ cùng chủ đề','95 : 1'],['Task đang chờ khách duyệt','8 task, lâu nhất 6 ngày']],
+   action:'Dùng bài blog trụ cột làm trang chốt dịch vụ và liên kết sang trang chương trình. Đề xuất khách duyệt theo lô hằng tuần thay vì từng bài.'}},
+ {id:'delta', name:'Delta Clinic', owner:'Dũng', support:'Khang', status:'watch', base:235, slope:.002, events:[], noise:.07, seed:41, ctr:1.9, pos:13.6, top10:21, tasks:{done:11,total:12,mix:[3,3,2,3,1]},
+  diag:{short:'Brand chưa đủ trust', title:'Thương hiệu chưa đủ độ tin cậy để vào top 10', conf:'Trung bình',
+   signals:[['Từ khóa kẹt vị trí 11–20','14 từ khóa, hơn 8 tuần'],['Số domain trỏ về so với top 3','1 : 3.4'],['Lượt tìm tên thương hiệu','Đi ngang 3 tháng'],['Lĩnh vực','Y tế, Google đòi độ tin cậy cao']],
+   action:'Bổ sung trang bác sĩ và người duyệt nội dung, đẩy 3 bài PR báo mỗi tháng, thu thập đánh giá thật trên Google Maps.'}},
+ {id:'epsilon', name:'Epsilon Sofa', owner:'Bình', support:'Khang', status:'watch', base:215, slope:-.012, events:[{w:10,f:.95}], noise:.05, seed:53, ctr:1.4, pos:14.1, top10:17, tasks:{done:9,total:11,mix:[2,3,3,1,2]},
+  diag:{short:'Nội dung mỏng', title:'Nội dung trang danh mục mỏng so với đối thủ', conf:'Trung bình',
+   signals:[['Độ dài danh mục sofa da','180 từ (top 3: ~1,100 từ)'],['Vị trí TB từ khóa danh mục','12–16'],['Đổi H1 ngày 05/09','Không cải thiện vị trí']],
+   action:'Viết lại danh mục: hướng dẫn chọn da, bảng kích thước, câu hỏi thường gặp. Đổi tiêu đề thôi là chưa đủ.'}},
+ {id:'zeta', name:'Zeta Pay', owner:'Bình', support:'Hà', status:'watch', base:720, slope:.005, events:[{w:9,f:1.05}], noise:.05, seed:61, ctr:2.2, pos:10.3, top10:47, tasks:{done:13,total:14,mix:[2,6,3,1,2]},
+  diag:{short:'Content sai hướng', title:'Nội dung đang kéo người tìm hiểu, chưa ra khách tiềm năng', conf:'Trung bình',
+   signals:[['Click mới đến từ bài thông tin','70%'],['Form đăng ký từ organic','Không đổi 3 tháng'],['Bài mới có link sang trang dịch vụ','1 / 4 bài']],
+   action:'Chuyển lịch nội dung sang truy vấn so sánh phí, tỷ giá. Gắn lời kêu gọi và liên kết sang trang mở tài khoản.'}},
+ {id:'eta', name:'Eta Scooter', owner:'Bình', support:'Khang', status:'ok', base:395, slope:.002, events:[{w:12,f:1.06}], noise:.05, seed:71, ctr:2.4, pos:8.6, top10:33, tasks:{done:12,total:12,mix:[2,4,3,1,2]},
+  diag:{short:'Đã xử lý trùng trang', title:'Từng có nhiều trang tranh cùng một từ khóa, đã gộp xong', conf:'Cao',
+   signals:[['URL luân phiên cụm “xe tay ga giá”','3 → 1 sau khi gộp'],['Vị trí TB cụm sau gộp','9.8 → 6.1']],
+   action:'Theo dõi thêm 2 tuần, sau đó quét các cụm khác có cùng dấu hiệu.'}},
+ {id:'theta', name:'Theta Store', owner:'Bình', support:'Khang', status:'watch', base:505, slope:.004, events:[], noise:.06, seed:83, ctr:1.8, pos:11.2, top10:29, tasks:{done:10,total:11,mix:[4,2,3,1,1]},
+  diag:{short:'Đo lường sai kênh', title:'Traffic organic có thể đang bị ghi nhận sang kênh trả phí', conf:'Trung bình',
+   signals:[['Phiên google/cpc','49%'],['Phiên google/organic','36%'],['(not set) + (data not available)','3.6%']],
+   action:'Rà UTM trên quảng cáo và cấu hình GA4 trước khi đánh giá hiệu quả SEO tháng này.'}},
+ {id:'iota', name:'Iota Studio', owner:'Chi', support:'—', status:'ok', base:255, slope:.01, events:[{w:11,f:1.08}], noise:.05, seed:97, ctr:2.1, pos:9.9, top10:26, tasks:{done:14,total:15,mix:[3,4,4,1,3]},
+  diag:{short:'Không có bất thường', title:'Chưa phát hiện vấn đề', conf:'—',
+   signals:[['Clicks, hiển thị, vị trí','Trong biên độ bình thường'],['Tốc độ tải (LCP)','3.8s → 2.4s sau 24/09']],
+   action:'Giữ nhịp kế hoạch hiện tại.'}},
+ {id:'kappa', name:'Kappa Mart', owner:'Dũng', support:'Khang', status:'alert', base:300, slope:.003, events:[{w:13,f:.56},{w:15,f:1.32}], noise:.04, seed:109, ctr:1.7, pos:15.8, top10:19, tasks:{done:10,total:12,mix:[5,2,2,1,2]},
+  diag:{short:'Lỗi chỉ mục sau thay đổi', title:'Mất chỉ mục sau thay đổi thẻ chính tắc ngày 06/10', conf:'Cao',
+   signals:[['URL bị loại khỏi chỉ mục','312 URL'],['Lý do trên Search Console','Trang thay thế có thẻ chính tắc'],['Clicks giảm','Cùng tuần thay đổi (05/10–11/10)'],['Khôi phục bản cũ','14/10, đang hồi lại']],
+   action:'Đã rollback từ bản lưu. Gửi lập chỉ mục lại 50 URL chính, theo dõi Search Console 14 ngày.'}}
+];
+
+const TEAM = [
+ {name:'Bình', role:'Senior', done:44, total:48, raw:84, waiting:2, adj:88, lateDays:1.6, mix:[10,12,11,5,6], hist:[80,82,79,84,85,88]},
+ {name:'Dũng',  role:'Senior', done:35, total:37, raw:89, waiting:1, adj:91, lateDays:1.2, mix:[12,8,7,4,4],  hist:[87,88,90,89,90,91]},
+ {name:'Hà',   role:'Junior', done:23, total:27, raw:70, waiting:8, adj:89, lateDays:0.9, mix:[2,9,7,1,4],   hist:[72,76,80,82,84,89]},
+ {name:'Chi', role:'Junior', done:30, total:31, raw:94, waiting:0, adj:95, lateDays:0.4, mix:[3,10,11,2,4], hist:[70,74,73,76,77,95]},
+ {name:'Khang',  role:'Intern', done:41, total:46, raw:80, waiting:1, adj:83, lateDays:1.1, mix:[18,4,12,5,2], hist:[68,71,75,76,78,83]}
+];
+const MONTHS = ['T5','T6','T7','T8','T9','T10'];
+
+let TASKS = [
+ {p:'gamma', who:'Hà', t:'content', title:'Duyệt 4 bài audit cụm visa tay nghề', due:'2026-10-20', st:'waiting', note:'Chờ khách duyệt'},
+ {p:'delta', who:'Dũng', t:'offpage', title:'Bài PR báo thứ 2', due:'2026-10-23', st:'waiting', note:'Chờ báo đăng'},
+ {p:'zeta', who:'Bình', t:'content', title:'Brief 3 bài so sánh phí chuyển tiền', due:'2026-10-24', st:'doing', note:'Ôm 4 dự án cùng lúc'},
+ {p:'epsilon', who:'Bình', t:'content', title:'Viết lại nội dung danh mục sofa da', due:'2026-10-24', st:'doing', note:'Chưa có số liệu đối thủ'},
+ {p:'kappa', who:'Khang', t:'tech', title:'Gửi lập chỉ mục lại 50 URL chính', due:'2026-10-25', st:'doing', note:'Chờ rollback ổn định'},
+ {p:'alpha', who:'Khang', t:'tech', title:'Xử lý 7 URL 404 sản phẩm ngừng bán', due:'2026-10-30', st:'doing'},
+ {p:'alpha', who:'Dũng', t:'onpage', title:'Thêm khối lọc cho danh mục máy hút mùi', due:'2026-11-05', st:'doing'},
+ {p:'alpha', who:'Dũng', t:'tech', title:'Kiểm tra kỹ thuật cuối tuần', due:'2026-10-24', st:'done', doneAt:'2026-10-24'},
+ {p:'beta', who:'Chi', t:'onpage', title:'Viết lại tiêu đề, mô tả 6 trang tủ bếp (đợt 2)', due:'2026-10-29', st:'doing'},
+ {p:'beta', who:'Chi', t:'content', title:'Bài so sánh tủ bếp acrylic và laminate', due:'2026-10-21', st:'done', doneAt:'2026-10-20'},
+ {p:'beta', who:'Chi', t:'report', title:'Báo cáo tuần 19/10–25/10', due:'2026-10-25', st:'done', doneAt:'2026-10-24'},
+ {p:'gamma', who:'Hà', t:'content', title:'Bài trụ cột định cư Úc diện tay nghề', due:'2026-10-31', st:'doing'},
+ {p:'gamma', who:'Bình', t:'onpage', title:'Liên kết nội bộ từ blog visa tay nghề sang trang chương trình', due:'2026-10-17', st:'done', doneAt:'2026-10-17'},
+ {p:'gamma', who:'Hà', t:'report', title:'Báo cáo tuần 19/10–25/10', due:'2026-10-25', st:'done', doneAt:'2026-10-24'},
+ {p:'delta', who:'Dũng', t:'content', title:'Trang giới thiệu đội ngũ bác sĩ', due:'2026-10-30', st:'doing'},
+ {p:'delta', who:'Khang', t:'tech', title:'Sửa 21 URL lỗi chỉ mục trên Search Console', due:'2026-10-16', st:'done', doneAt:'2026-10-16'},
+ {p:'epsilon', who:'Khang', t:'tech', title:'Kiểm tra kỹ thuật cuối tuần', due:'2026-10-24', st:'done', doneAt:'2026-10-24'},
+ {p:'zeta', who:'Hà', t:'content', title:'2 bài so sánh tỷ giá chuyển tiền', due:'2026-10-30', st:'doing'},
+ {p:'eta', who:'Bình', t:'content', title:'Gộp cụm bài phụ tùng', due:'2026-11-02', st:'doing'},
+ {p:'eta', who:'Khang', t:'offpage', title:'Đăng 5 bài vệ tinh', due:'2026-10-22', st:'done', doneAt:'2026-10-21'},
+ {p:'theta', who:'Bình', t:'report', title:'Đối chiếu số liệu GA4 với Search Console', due:'2026-10-28', st:'doing'},
+ {p:'theta', who:'Khang', t:'tech', title:'Bổ sung UTM cho chiến dịch quảng cáo', due:'2026-10-03', st:'done', doneAt:'2026-10-03'},
+ {p:'iota', who:'Chi', t:'tech', title:'Kiểm tra tốc độ sau nén ảnh', due:'2026-10-22', st:'done', doneAt:'2026-10-22'},
+ {p:'iota', who:'Chi', t:'content', title:'Lên dàn ý 3 bài blog tháng 11', due:'2026-11-04', st:'doing'},
+ {p:'kappa', who:'Dũng', t:'tech', title:'Theo dõi lập chỉ mục sau rollback', due:'2026-11-07', st:'doing'},
+ {p:'kappa', who:'Dũng', t:'report', title:'Báo cáo sự cố gửi khách', due:'2026-10-15', st:'done', doneAt:'2026-10-15'}
+];
+
+let ALERTS = [
+ {id:1, sev:'alert', p:'kappa', d:'2026-10-13', kind:'Mất chỉ mục', title:'312 URL bị loại khỏi chỉ mục trong 7 ngày', detail:'Search Console báo “Trang thay thế có thẻ chính tắc”, trùng tuần đổi template trang sản phẩm.', who:'Dũng', state:'doing'},
+ {id:2, sev:'alert', p:'kappa', d:'2026-10-12', kind:'Clicks giảm mạnh', title:'Clicks tuần 05/10–11/10 giảm hơn 40% so với tuần trước', detail:'Hệ thống đối chiếu nhật ký thay đổi: có thay đổi thẻ chính tắc ngày 06/10.', who:'Dũng', state:'done'},
+ {id:3, sev:'watch', p:'gamma', d:'2026-10-24', kind:'Chờ khách lâu', title:'8 task đang chờ khách duyệt, lâu nhất 6 ngày', detail:'Không tính trễ cho người làm, nhưng ảnh hưởng tiến độ KPI tháng.', who:'Hà', state:'new'},
+ {id:4, sev:'watch', p:'delta', d:'2026-10-22', kind:'Kẹt trang 2', title:'14 từ khóa nằm ở vị trí 11–20 hơn 8 tuần', detail:'Nội dung đã tối ưu, số domain trỏ về thấp hơn top 3. Nghi ngờ thiếu độ tin cậy thương hiệu.', who:'Dũng', state:'new'},
+ {id:5, sev:'watch', p:'theta', d:'2026-10-20', kind:'Số liệu bất thường', title:'Phiên google/cpc chiếm 49%, cao hơn organic', detail:'Có thể organic đang bị ghi nhận sai kênh. Cần rà UTM và cấu hình GA4.', who:'Bình', state:'doing'},
+ {id:6, sev:'watch', p:'epsilon', d:'2026-10-23', kind:'Tụt hạng', title:'Danh mục sofa da tụt 3 bậc trong 2 tuần', detail:'Đổi H1 ngày 05/09 không cải thiện. Đối thủ top 3 có nội dung dài gấp 6 lần.', who:'Bình', state:'new'},
+ {id:7, sev:'watch', p:'zeta', d:'2026-10-25', kind:'Task trễ', title:'Brief 3 bài so sánh phí trễ 2 ngày', detail:'Người nắm đang phụ trách 4 dự án cùng lúc.', who:'Bình', state:'new'},
+ {id:8, sev:'watch', p:'alpha', d:'2026-10-24', kind:'Lỗi kỹ thuật mới', title:'7 URL sản phẩm ngừng bán trả về lỗi 404', detail:'Phát hiện trong lượt kiểm tra kỹ thuật cuối tuần.', who:'Khang', state:'doing'},
+ {id:9, sev:'watch', p:'beta', d:'2026-10-15', kind:'Tỷ lệ nhấp thấp', title:'Cụm tủ bếp có tỷ lệ nhấp 0.9%', detail:'Đã viết lại tiêu đề đợt 1, tỷ lệ nhấp lên 1.4%.', who:'Chi', state:'done'},
+ {id:10, sev:'watch', p:'eta', d:'2026-09-26', kind:'Trùng trang', title:'3 URL luân phiên cho cụm “xe tay ga giá”', detail:'Đã gộp bài và chuyển hướng 301 ngày 29/09.', who:'Bình', state:'done'}
+];
+
+let CHANGES = [
+ {p:'kappa', d:'2026-10-14', t:'tech', page:'Template trang sản phẩm', by:'Dũng', title:'Khôi phục thẻ chính tắc về bản cũ', before:'<link rel="canonical" href="{url danh mục}">', after:'<link rel="canonical" href="{url sản phẩm}">', res:'Đang hồi phục, clicks tuần 19/10 tăng lại', rc:'neutral', bk:'Dùng bản lưu ngày 06/10', restored:false},
+ {p:'kappa', d:'2026-10-06', t:'tech', page:'Template trang sản phẩm', by:'Khang', title:'Đổi thẻ chính tắc trên toàn bộ trang sản phẩm', before:'<link rel="canonical" href="{url sản phẩm}">', after:'<link rel="canonical" href="{url danh mục}">', res:'312 URL rời chỉ mục, clicks giảm mạnh', rc:'bad', bk:'Đã khôi phục 14/10', restored:true},
+ {p:'theta', d:'2026-10-03', t:'tech', page:'Thẻ GA4 và UTM quảng cáo', by:'Khang', title:'Bổ sung UTM, tách luồng dữ liệu', before:'2 chiến dịch quảng cáo thiếu UTM', after:'Đủ UTM trên mọi chiến dịch, tách luồng web/app', res:'Chờ đủ 4 tuần để so sánh', rc:'neutral', bk:'Đã lưu bản cũ', restored:false},
+ {p:'beta', d:'2026-10-01', t:'onpage', page:'6 trang tủ bếp', by:'Chi', title:'Viết lại tiêu đề và mô tả', before:'Tủ bếp gỗ công nghiệp | Beta', after:'Tủ bếp gỗ công nghiệp, báo giá theo mét dài, thi công 15 ngày | Beta', res:'Tỷ lệ nhấp 0.9% → 1.4% sau 14 ngày', rc:'good', bk:'Đã lưu bản cũ', restored:false},
+ {p:'eta', d:'2026-09-29', t:'content', page:'Bài giá xe tay ga', by:'Bình', title:'Gộp 2 bài trùng chủ đề, chuyển hướng 301', before:'2 bài cùng nhắm “xe tay ga giá”', after:'1 bài tổng hợp, bài cũ chuyển hướng 301', res:'Vị trí 9.8 → 6.1', rc:'good', bk:'Đã lưu bản cũ', restored:false},
+ {p:'iota', d:'2026-09-24', t:'tech', page:'Toàn site', by:'Khang', title:'Nén và đổi định dạng ảnh', before:'Ảnh PNG gốc, LCP 3.8s', after:'Ảnh WebP nén, LCP 2.4s', res:'Clicks +8% sau 4 tuần', rc:'good', bk:'Đã lưu bản cũ', restored:false},
+ {p:'gamma', d:'2026-09-22', t:'onpage', page:'Bài trụ cột visa tay nghề', by:'Hà', title:'Đổi tiêu đề theo hướng dịch vụ', before:'visa tay nghề là gì? Tất cả về chương trình', after:'Định cư Úc diện tay nghề: điều kiện, chi phí, thời gian xử lý', res:'Vị trí 18.4 → 9.7 sau 21 ngày', rc:'good', bk:'Đã lưu bản cũ', restored:false},
+ {p:'delta', d:'2026-09-20', t:'offpage', page:'3 bài PR báo', by:'Dũng', title:'Đăng PR trên báo sức khỏe', before:'Chưa có liên kết từ báo', after:'3 bài báo liên kết về trang khám tổng quát', res:'Chưa thấy thay đổi rõ, cần 4–8 tuần', rc:'neutral', bk:'Không cần bản lưu', restored:false},
+ {p:'alpha', d:'2026-09-15', t:'content', page:'Danh mục máy rửa chén', by:'Dũng', title:'Thêm khối lọc nhanh', before:'Danh sách sản phẩm, không có bộ lọc', after:'Lọc nhanh theo kích thước và kiểu lắp đặt', res:'Đi tiếp sang sản phẩm 15% → 23%', rc:'good', bk:'Đã lưu bản cũ', restored:false},
+ {p:'zeta', d:'2026-09-10', t:'content', page:'4 bài blog mới', by:'Hà', title:'Đăng 4 bài nhắm truy vấn tìm hiểu', before:'—', after:'4 bài về chuyển tiền quốc tế cho người mới', res:'Click +12%, form đăng ký không đổi', rc:'neutral', bk:'Không cần bản lưu', restored:false},
+ {p:'epsilon', d:'2026-09-05', t:'onpage', page:'Danh mục sofa da', by:'Khang', title:'Đổi H1 danh mục', before:'Sofa da', after:'Sofa da thật nhập khẩu', res:'Không cải thiện vị trí', rc:'neutral', bk:'Đã lưu bản cũ', restored:false}
+];
+
+/* ================= helpers ================= */
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const pct = n => (n>0?'+':'') + n.toFixed(0) + '%';
+const byId = id => PROJECTS.find(p=>p.id===id);
+const member = n => TEAM.find(m=>m.name===n);
+const userByName = n => USERS.find(u=>u.name===n);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dmy = iso => iso.split('-').reverse().join('/');
+const dm = iso => iso.split('-').reverse().slice(0,2).join('/');
+const days = (a,b) => Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+function weekStart(i){ const d=new Date(START); d.setDate(d.getDate()+7*i); return d; }
+function ddmm(d){ return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'); }
+function weekOf(iso){ const d=new Date(iso+'T00:00:00'); return Math.floor((d-START)/(7*864e5)); }
+function rng(seed){ let a=seed>>>0; return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}; }
+function addDays(iso,n){ const d=new Date(iso+'T00:00:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+PROJECTS.forEach(p=>{
+  const r=rng(p.seed), s=[];
+  for(let i=0;i<WEEKS;i++){ let v=p.base*Math.pow(1+p.slope,i); p.events.forEach(e=>{ if(i>=e.w) v*=e.f; }); v*=1+(r()-.5)*p.noise*2; s.push(Math.round(v)); }
+  p.series=s; p.c28=s.slice(-4).reduce((a,b)=>a+b,0); p.p28=s.slice(-8,-4).reduce((a,b)=>a+b,0);
+  p.delta=(p.c28/p.p28-1)*100; p.imp=p.c28/(p.ctr/100); p.ontime=Math.round(p.tasks.done/p.tasks.total*100);
+});
+const ORDER={alert:0,watch:1,ok:2};
+
+const ICONS = {
+  grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20.5a2 2 0 0 0 4 0"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  users:'<path d="M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
+  user:'<path d="M12 4a4 4 0 1 1 0 8a4 4 0 1 1 0-8zM4.5 20a7.5 7.5 0 0 1 15 0"/>',
+  plus:'<path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM12 8v8M8 12h8"/>',
+  history:'<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4M12 8v4l3 2"/>',
+  out:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>'
+};
+const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+const avatar = (u,cls='') => `<span class="av ${cls}" style="background:${u.color}">${esc(u.name.charAt(0))}</span>`;
+
+/* ================= session & scope ================= */
+let me=null;
+const isLead = () => me && me.lead;
+function myProjects(){ return isLead()?PROJECTS:PROJECTS.filter(p=>p.owner===me.name||p.support===me.name); }
+function inScope(pid){ return myProjects().some(p=>p.id===pid); }
+function taskState(t){ if(t.st==='done') return 'done'; if(t.st==='waiting') return 'waiting'; return t.due<TODAY?'late':'doing'; }
+function taskPill(t){
+  const s=taskState(t);
+  if(s==='done') return '<span class="pill ok">Hoàn thành</span>';
+  if(s==='waiting') return '<span class="pill wait">Chờ khách duyệt</span>';
+  if(s==='late') return `<span class="pill alert">Trễ ${days(t.due,TODAY)} ngày</span>`;
+  return '<span class="pill plain">Đang làm</span>';
+}
+function openAlerts(){ return ALERTS.filter(a=>a.state!=='done' && inScope(a.p)); }
+
+/* ================= small renderers ================= */
+function deltaEl(d){ const c=Math.abs(d)<1.5?'flat':(d>0?'up':'down'); const a=c==='up'?'▲':c==='down'?'▼':'•'; return `<span class="delta ${c}">${a} ${pct(d)}</span>`; }
+function pill(st){ return `<span class="pill ${st}">${STATUS[st]}</span>`; }
+function statusColor(st){ return st==='ok'?'var(--ok)':st==='watch'?'var(--warn)':'var(--bad)'; }
+function spark(s, st){
+  const w=120,h=34,pad=3, mx=Math.max(...s), mn=Math.min(...s);
+  const x=i=>pad+i*(w-2*pad)/(s.length-1), y=v=>h-pad-(v-mn)/((mx-mn)||1)*(h-2*pad);
+  const pts=s.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const col=st==='alert'?'var(--bad)':'var(--accent)';
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polygon points="${x(0)},${h-pad} ${pts} ${x(s.length-1)},${h-pad}" fill="${col}" opacity=".12"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x(s.length-1)}" cy="${y(s[s.length-1])}" r="2.8" fill="${col}"/></svg>`;
+}
+function niceMax(v){ const p=Math.pow(10,Math.floor(Math.log10(v))); const n=v/p; return (n<=1.5?1.5:n<=2?2:n<=3?3:n<=5?5:10)*p; }
+function bigChart(p){
+  const W=760,H=260,L=52,R=16,T=18,B=34, s=p.series, mx=niceMax(Math.max(...s)*1.08);
+  const x=i=>L+i*(W-L-R)/(s.length-1), y=v=>T+(1-v/mx)*(H-T-B);
+  let g='';
+  for(let k=0;k<=4;k++){ const v=mx*k/4; g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--faint)">${fmt(v)}</text>`; }
+  for(let i=0;i<s.length;i+=2){ g+=`<text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="11" fill="var(--faint)">${ddmm(weekStart(i))}</text>`; }
+  const pts=s.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  let marks='';
+  CHANGES.filter(c=>c.p===p.id).forEach(c=>{
+    const w=weekOf(c.d); if(w<0||w>=WEEKS) return;
+    const cx=x(w), col=c.rc==='bad'?'var(--bad)':TYPES[c.t].color;
+    marks+=`<g><title>${esc(dm(c.d))} · ${esc(TYPES[c.t].label)} · ${esc(c.title)} (${esc(c.by)})</title><line x1="${cx}" x2="${cx}" y1="${T}" y2="${H-B}" stroke="${col}" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="${cx}" cy="${T+2}" r="6" fill="var(--surface)" stroke="${col}" stroke-width="2"/></g>`;
+  });
+  const last=s.length-1;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:560px;display:block" role="img" aria-label="Clicks organic theo tuần của ${esc(p.name)}">${g}<polygon points="${x(0)},${H-B} ${pts} ${x(last)},${H-B}" fill="var(--accent)" opacity=".1"/><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>${marks}<circle cx="${x(last)}" cy="${y(s[last])}" r="4" fill="var(--accent)"/><text x="${x(last)-6}" y="${y(s[last])-10}" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)">${fmt(s[last])}</text></svg>`;
+}
+function monthChart(m){
+  const W=520,H=220,L=40,R=12,T=24,B=30, n=m.hist.length, bw=(W-L-R)/n;
+  const y=v=>T+(1-v/100)*(H-T-B);
+  let g='';
+  [0,25,50,75,100].forEach(v=>{ g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--faint)">${v}%</text>`; });
+  m.hist.forEach((v,i)=>{
+    const cx=L+bw*i+bw/2, w=Math.min(46,bw*.56), last=i===n-1;
+    g+=`<rect x="${cx-w/2}" y="${y(v)}" width="${w}" height="${y(0)-y(v)}" rx="4" fill="${last?'var(--accent)':'var(--accent-soft)'}" stroke="${last?'none':'var(--accent)'}" stroke-opacity=".35"/>`;
+    g+=`<text x="${cx}" y="${y(v)-7}" text-anchor="middle" font-size="12" font-weight="600" fill="${last?'var(--ink)':'var(--muted)'}">${v}%</text>`;
+    g+=`<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="11.5" fill="var(--faint)">${MONTHS[i]}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:380px;display:block" role="img" aria-label="Tỷ lệ đúng hạn 6 tháng của ${esc(m.name)}">${g}</svg>`;
+}
+function mixBar(mix){ const t=mix.reduce((a,b)=>a+b,0); return `<div class="mix" role="img" aria-label="Cơ cấu đầu việc">${mix.map((v,i)=>`<i style="width:${v/t*100}%;background:${TYPES[TKEYS[i]].color}" title="${TYPES[TKEYS[i]].label}: ${v}"></i>`).join('')}</div>`; }
+function mixRows(mix){ const mx=Math.max(...mix); return `<div class="mixrows">${mix.map((v,i)=>`<div class="mixrow"><span>${TYPES[TKEYS[i]].label}</span><span class="track"><i style="width:${v/mx*100}%;background:${TYPES[TKEYS[i]].color}"></i></span><span class="num" style="text-align:right">${v} task</span></div>`).join('')}</div>`; }
+function legend(){ return `<div class="legend">${TKEYS.map(k=>`<span><i style="background:${TYPES[k].color}"></i>${TYPES[k].label}</span>`).join('')}</div>`; }
+function entry(c){
+  const p=byId(c.p);
+  return `<details class="entry"><summary>
+      <span class="date">${dmy(c.d)}</span>
+      <span class="proj"><span class="chip n">${esc(p.name)}</span></span>
+      <span class="what"><b>${esc(c.title)}</b><span>${esc(TYPES[c.t].label)} · ${esc(c.page)} · ${esc(c.by)}</span></span>
+      <span class="res ${c.rc}">${esc(c.res)}</span>
+      <span class="bk ${c.restored?'restored':''}">${c.restored?'↺ ':''}${esc(c.bk)}</span>
+    </summary>
+    <div class="diff"><div class="before"><div class="lbl">Trước</div><pre>${esc(c.before)}</pre></div><div class="after"><div class="lbl">Sau</div><pre>${esc(c.after)}</pre></div></div>
+    <div class="diff-foot"><span>Người thực hiện: <b>${esc(c.by)}</b></span><span>Nhóm việc: <b>${esc(TYPES[c.t].label)}</b></span><span>Bản lưu: <b>${esc(c.bk)}</b></span></div>
+  </details>`;
+}
+function taskTable(list, opts={}){
+  if(!list.length) return '<div class="empty">Chưa có task nào.</div>';
+  const canAct=t=>opts.actions && (isLead()||t.who===me.name) && t.st!=='done';
+  return `<div class="tbl-wrap"><table style="min-width:700px"><thead><tr><th>Task</th><th>Dự án</th>${opts.who?'<th>Người làm</th>':''}<th>Nhóm</th><th>Hạn</th><th>Trạng thái</th>${opts.actions?'<th class="r">Cập nhật</th>':''}</tr></thead><tbody>
+    ${list.map(t=>`<tr><td><b>${esc(t.title)}</b>${t.isNew?' <span class="chip">Mới</span>':''}</td><td>${esc(byId(t.p).name)}</td>${opts.who?`<td>${esc(t.who)}</td>`:''}<td><span style="color:${TYPES[t.t].color};font-weight:600">${TYPES[t.t].label}</span></td><td class="num">${dm(t.due)}</td><td>${taskPill(t)}</td>
+    ${opts.actions?`<td class="r">${canAct(t)?`<div class="actions"><button class="btn sm" data-done="${TASKS.indexOf(t)}">Xong</button>${t.st!=='waiting'?`<button class="btn sm sec" data-wait="${TASKS.indexOf(t)}">Chờ khách</button>`:''}</div>`:''}</td>`:''}</tr>`).join('')}
+  </tbody></table></div>`;
+}
+function sortTasks(list){ const o={late:0,waiting:1,doing:2,done:3}; return [...list].sort((a,b)=>o[taskState(a)]-o[taskState(b)]||a.due.localeCompare(b.due)); }
+
+/* ================= views ================= */
+let currentProject=null, currentMember=null, alertFilter='open', fProj='all', fType='all';
+
+const VIEWS = {
+ 'tong-quan':{title:'Tổng quan', sub:()=>isLead()?'Toàn bộ dự án và đội ngũ trong kỳ':'Các dự án bạn đang nắm và tham gia', render:viewOverview},
+ 'canh-bao':{title:'Cảnh báo', sub:()=>'Tín hiệu bất thường hệ thống phát hiện, gom theo ngày', render:viewAlerts},
+ 'du-an':{title:'Dự án', sub:()=>'Số liệu, chẩn đoán và thay đổi của từng website', render:viewProject},
+ 'doi-ngu':{title:'Đội ngũ', sub:()=>'Hiệu suất tháng 10 của từng thành viên', render:viewTeam},
+ 'thanh-vien':{title:'Hồ sơ thành viên', sub:()=>'Lịch sử đúng hạn, task và dự án đang nắm', render:viewMember},
+ 'nhap-task':{title:'Nhập task', sub:()=>'Ghi lại đầu việc, cập nhật trạng thái và thay đổi trên website', render:viewTaskEntry},
+ 'nhat-ky':{title:'Nhật ký thay đổi', sub:()=>'Mọi thay đổi trên website, kèm bản trước/sau và bản lưu', render:viewLog}
+};
+
+function viewOverview(){
+  const ps=myProjects();
+  const total=ps.reduce((a,p)=>a+p.c28,0), prev=ps.reduce((a,p)=>a+p.p28,0);
+  const cnt={ok:0,watch:0,alert:0}; ps.forEach(p=>cnt[p.status]++);
+  const people=isLead()?TEAM:[member(me.name)];
+  const tDone=people.reduce((a,m)=>a+m.done,0), tTot=people.reduce((a,m)=>a+m.total,0);
+  const adj=Math.round(people.reduce((a,m)=>a+m.adj*m.total,0)/tTot);
+  const flagged=ps.filter(p=>p.status!=='ok').sort((a,b)=>ORDER[a.status]-ORDER[b.status]);
+  const rows=[...ps].sort((a,b)=>ORDER[a.status]-ORDER[b.status]||b.c28-a.c28);
+  const oa=openAlerts().length;
+  return `<section class="view">
+    <div class="stats">
+      <div class="stat"><span class="eyebrow">${isLead()?'Dự án đang chạy':'Dự án tham gia'}</span><span class="v">${ps.length}</span>
+        <div class="status-row">${cnt.ok?`<span class="pill ok">${cnt.ok} ổn</span>`:''}${cnt.watch?`<span class="pill watch">${cnt.watch} chú ý</span>`:''}${cnt.alert?`<span class="pill alert">${cnt.alert} báo động</span>`:''}</div></div>
+      <div class="stat"><span class="eyebrow">Clicks organic 28 ngày</span><span class="v">${fmt(total)}</span><span class="s">${deltaEl((total/prev-1)*100)} so với 28 ngày trước</span></div>
+      <div class="stat"><span class="eyebrow">${isLead()?'Task hoàn thành':'Task của tôi'}</span><span class="v">${tDone}<span style="font-size:15px;color:var(--muted)"> / ${tTot}</span></span><span class="s">${oa} cảnh báo chưa xử lý</span></div>
+      <div class="stat"><span class="eyebrow">${isLead()?'Đúng hạn toàn team':'Đúng hạn của tôi'}</span><span class="v">${adj}%</span><span class="s">Đã trừ task chờ khách duyệt</span></div>
+    </div>
+    ${flagged.length?`<div class="panel"><div class="panel-h"><h2>Cần xử lý tuần này</h2><p>Dự án có tín hiệu bất thường, kèm nguyên nhân hệ thống nghi ngờ</p></div>
+      <div class="alerts">${flagged.map(p=>`<button class="alert-card ${p.status}" data-open="${p.id}"><div class="t"><h3>${esc(p.name)}</h3>${pill(p.status)}</div><span class="chip">${esc(p.diag.short)}</span><p>${esc(p.diag.title)}</p><span class="go">Xem chẩn đoán →</span></button>`).join('')}</div></div>`:''}
+    <div class="panel"><div class="panel-h"><h2>${isLead()?'Toàn bộ dự án':'Dự án của tôi'}</h2><p>Bấm vào một dòng để xem chi tiết</p></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Dự án</th><th>Người nắm</th><th class="r">Clicks 28 ngày</th><th>16 tuần</th><th class="r">Từ khóa top 10</th><th>Task đúng hạn</th><th>Nguyên nhân nghi ngờ</th><th>Trạng thái</th></tr></thead>
+      <tbody>${rows.map(p=>`<tr class="click" data-open="${p.id}" tabindex="0"><td><div class="pname">${esc(p.name)}</div></td><td>${esc(p.owner)}<div class="psub">phụ: ${esc(p.support)}</div></td><td class="r"><span class="num">${fmt(p.c28)}</span><div>${deltaEl(p.delta)}</div></td><td>${spark(p.series,p.status)}</td><td class="r num">${p.top10}</td><td><span class="bar"><i style="width:${p.ontime}%;background:${p.ontime>=90?'var(--ok)':p.ontime>=80?'var(--warn)':'var(--bad)'}"></i></span><span class="num">${p.ontime}%</span></td><td><span class="chip">${esc(p.diag.short)}</span></td><td>${pill(p.status)}</td></tr>`).join('')}</tbody></table></div>
+    </div>
+  </section>`;
+}
+
+function viewAlerts(){
+  const all=ALERTS.filter(a=>inScope(a.p));
+  const list=all.filter(a=>alertFilter==='all'||(alertFilter==='open'?a.state!=='done':a.state==='done')).sort((a,b)=>(a.state==='done')-(b.state==='done')||ORDER[a.sev]-ORDER[b.sev]||b.d.localeCompare(a.d));
+  const nNew=all.filter(a=>a.state==='new').length, nDoing=all.filter(a=>a.state==='doing').length, nDone=all.filter(a=>a.state==='done').length;
+  const stPill=a=>a.state==='new'?'<span class="pill alert">Chưa ai nhận</span>':a.state==='doing'?'<span class="pill wait">Đang xử lý</span>':'<span class="pill ok">Đã xử lý</span>';
+  const can=a=>isLead()||a.who===me.name;
+  return `<section class="view">
+    <div class="stats">
+      <div class="stat"><span class="eyebrow">Chưa ai nhận</span><span class="v">${nNew}</span><span class="s">Cần phân công hoặc nhận xử lý</span></div>
+      <div class="stat"><span class="eyebrow">Đang xử lý</span><span class="v">${nDoing}</span><span class="s">Đã có người phụ trách</span></div>
+      <div class="stat"><span class="eyebrow">Đã xử lý</span><span class="v">${nDone}</span><span class="s">Trong 30 ngày gần nhất</span></div>
+      <div class="stat"><span class="eyebrow">Báo động</span><span class="v">${all.filter(a=>a.sev==='alert'&&a.state!=='done').length}</span><span class="s">Ảnh hưởng trực tiếp traffic</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h2>Danh sách cảnh báo</h2>
+        <div class="seg" role="group" aria-label="Lọc cảnh báo">${[['open','Chưa xong'],['done','Đã xử lý'],['all','Tất cả']].map(([k,l])=>`<button data-af="${k}" aria-pressed="${alertFilter===k}">${l}</button>`).join('')}</div></div>
+      ${list.length?`<div class="alist">${list.map(a=>`<article class="acard ${a.state==='done'?'done':a.sev}">
+        <div><div class="meta"><span class="chip n">${esc(byId(a.p).name)}</span><span>${esc(a.kind)}</span><span class="num">${dmy(a.d)}</span></div>
+          <h3>${esc(a.title)}</h3><p>${esc(a.detail)}</p></div>
+        <div class="right">${stPill(a)}<span class="psub">Phụ trách: <b style="color:var(--ink)">${esc(a.who)}</b></span>
+          <div class="actions">${a.state==='new'?`<button class="btn sm" data-take="${a.id}">Nhận xử lý</button>`:''}${a.state==='doing'&&can(a)?`<button class="btn sm" data-fix="${a.id}">Đã xử lý</button>`:''}<button class="btn sm sec" data-open="${a.p}">Xem dự án</button></div></div>
+      </article>`).join('')}</div>`:'<div class="empty">Không còn cảnh báo nào ở mục này.</div>'}
+    </div>
+  </section>`;
+}
+
+function viewProject(){
+  const ps=myProjects();
+  if(!currentProject||!inScope(currentProject)) currentProject=[...ps].sort((a,b)=>ORDER[a.status]-ORDER[b.status])[0].id;
+  const p=byId(currentProject), ch=CHANGES.filter(c=>c.p===p.id), t=p.tasks;
+  const ptasks=sortTasks(TASKS.filter(x=>x.p===p.id));
+  return `<section class="view">
+    <div class="picker" role="group" aria-label="Chọn dự án">${[...ps].sort((a,b)=>ORDER[a.status]-ORDER[b.status]).map(x=>`<button class="pick" data-pick="${x.id}" aria-pressed="${x.id===p.id}"><span class="dot" style="background:${statusColor(x.status)}"></span>${esc(x.name)}</button>`).join('')}</div>
+    <div class="panel">
+      <div class="phead"><div><h2>${esc(p.name)}</h2><div class="who">Người nắm chính: <b>${esc(p.owner)}</b> · Người phụ: ${esc(p.support)}</div></div>${pill(p.status)}</div>
+      <div class="kpis">
+        <div class="kpi"><span class="l">Clicks 28 ngày</span><span class="v">${fmt(p.c28)}</span>${deltaEl(p.delta)}</div>
+        <div class="kpi"><span class="l">Lượt hiển thị</span><span class="v">${fmt(p.imp)}</span></div>
+        <div class="kpi"><span class="l">Tỷ lệ nhấp</span><span class="v">${p.ctr.toFixed(1)}%</span></div>
+        <div class="kpi"><span class="l">Vị trí trung bình</span><span class="v">${p.pos.toFixed(1)}</span></div>
+        <div class="kpi"><span class="l">Từ khóa top 10</span><span class="v">${p.top10}</span></div>
+        <div class="kpi"><span class="l">Task tháng 10</span><span class="v">${t.done}/${t.total}</span></div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="panel"><div class="panel-h"><h2>Clicks organic theo tuần</h2><p>Mỗi vạch đứt là một thay đổi trên website, rê chuột để xem</p></div><div class="chart-wrap">${bigChart(p)}</div>${legend()}</div>
+      <div class="panel diag"><div class="panel-h" style="margin-bottom:0"><h2>Chẩn đoán</h2></div>
+        <div class="diag-title">${esc(p.diag.title)}</div>
+        <div class="conf"><span class="chip">${esc(p.diag.short)}</span>${p.diag.conf!=='—'?`<span class="pill plain">Độ tin cậy: ${esc(p.diag.conf)}</span>`:''}</div>
+        <div class="signals">${p.diag.signals.map(s=>`<div class="sig"><span>${esc(s[0])}</span><span>${esc(s[1])}</span></div>`).join('')}</div>
+        <div class="action"><b>Hướng xử lý đề xuất</b>${esc(p.diag.action)}</div>
+        <p class="note">Chẩn đoán là giả thuyết dựa trên tín hiệu số liệu. Người nắm dự án xác nhận trước khi đưa vào kế hoạch.</p>
+      </div>
+    </div>
+    <div class="two">
+      <div class="panel"><div class="panel-h"><h2>Thay đổi đã triển khai</h2><p>${ch.length} thay đổi</p></div>${ch.length?`<div class="log">${ch.map(entry).join('')}</div>`:'<div class="empty">Chưa có thay đổi nào được ghi lại.</div>'}</div>
+      <div class="panel"><div class="panel-h"><h2>Đầu việc theo nhóm</h2><p>${t.done}/${t.total} task hoàn thành</p></div>${mixBar(t.mix)}${mixRows(t.mix)}</div>
+    </div>
+    <div class="panel"><div class="panel-h"><h2>Task gần đây của dự án</h2><p>${ptasks.length} task</p></div>${taskTable(ptasks,{who:true})}</div>
+  </section>`;
+}
+
+function viewTeam(){
+  const best=[...TEAM].sort((a,b)=>(b.hist[5]-b.hist[4])-(a.hist[5]-a.hist[4]))[0];
+  const late=TASKS.filter(t=>t.st!=='done'&&t.due<TODAY).sort((a,b)=>a.due.localeCompare(b.due));
+  return `<section class="view">
+    <div class="panel"><div class="panel-h"><h2>Hiệu suất tháng 10</h2><p>Số lớn là tỷ lệ đúng hạn đã trừ task chờ khách duyệt · bấm vào để xem hồ sơ</p></div>
+      <div class="team">${TEAM.map(m=>{ const d=m.hist[5]-m.hist[4];
+        const own=PROJECTS.filter(p=>p.owner===m.name).map(p=>p.name), sup=PROJECTS.filter(p=>p.support===m.name).length;
+        return `<button class="person ${m===best?'star':''}" data-member="${esc(m.name)}">
+          <div class="h"><div style="display:flex;gap:10px;align-items:center">${avatar(userByName(m.name))}<div><h3>${esc(m.name)}</h3><div class="role">${esc(m.role)}</div></div></div>${m===best?'<span class="badge">Tiến bộ nhất</span>':''}</div>
+          <div class="psub">${own.length?'Nắm '+esc(own.join(', ')):'Chưa nắm chính dự án nào'}${sup?` · phụ ${sup} dự án`:''}</div>
+          <div><div class="big">${m.adj}<small>%</small></div><div style="margin-top:4px">${deltaEl(d)} <span class="psub">so với tháng 9</span></div></div>
+          <div class="pmeta"><div><span>Hoàn thành</span><b>${m.done}/${m.total}</b></div><div><span>Đúng hạn thô</span><b>${m.raw}%</b></div><div><span>Chờ khách duyệt</span><b>${m.waiting} task</b></div><div><span>Trễ trung bình</span><b>${m.lateDays} ngày</b></div></div>
+          <div><div class="eyebrow" style="margin-bottom:6px">Cơ cấu đầu việc</div>${mixBar(m.mix)}</div>
+          <span class="go-link">Xem hồ sơ →</span>
+        </button>`;}).join('')}</div>${legend()}
+    </div>
+    <div class="panel"><div class="panel-h"><h2>Task quá hạn</h2><p>Task chờ khách hoặc bên thứ ba không bị tính trễ cho người làm</p></div>
+      ${late.length?`<div class="tbl-wrap"><table style="min-width:680px"><thead><tr><th>Task</th><th>Dự án</th><th>Người làm</th><th class="r">Quá hạn</th><th>Lý do</th><th>Tính vào hiệu suất</th></tr></thead>
+      <tbody>${late.map(t=>`<tr><td><b>${esc(t.title)}</b></td><td>${esc(byId(t.p).name)}</td><td>${esc(t.who)}</td><td class="r num">${days(t.due,TODAY)} ngày</td><td>${esc(t.note||'—')}</td><td>${t.st==='waiting'?'<span class="pill plain">Không tính</span>':'<span class="pill watch">Có tính</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Không có task quá hạn.</div>'}
+    </div>
+    <div class="panel"><div class="panel-h"><h2>Cách hệ thống chấm</h2></div>
+      <div class="rule">
+        <div><b>So với chính mình</b>Mỗi người được so với tháng trước của mình. Độ khó dự án khác nhau nên không xếp hạng bằng số task.</div>
+        <div><b>Trừ phần ngoài tầm tay</b>Task chờ khách duyệt, chờ báo đăng hoặc chờ khách cấp quyền không bị tính là trễ.</div>
+        <div><b>Nhìn cả cơ cấu việc</b>Biết mỗi người đang dồn vào nhóm việc nào để phân bổ lại hoặc kèm thêm kỹ năng còn thiếu.</div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function viewMember(){
+  if(!isLead()) currentMember=me.name;
+  if(!currentMember) currentMember=TEAM[0].name;
+  const m=member(currentMember), u=userByName(m.name);
+  const own=PROJECTS.filter(p=>p.owner===m.name), sup=PROJECTS.filter(p=>p.support===m.name);
+  const tl=sortTasks(TASKS.filter(t=>t.who===m.name));
+  const d=m.hist[5]-m.hist[4];
+  return `<section class="view">
+    ${isLead()?`<div class="picker" role="group" aria-label="Chọn thành viên">${TEAM.map(x=>`<button class="pick" data-member="${esc(x.name)}" aria-pressed="${x.name===m.name}">${esc(x.name)}</button>`).join('')}</div>`:''}
+    <div class="panel">
+      <div class="profile-head">${avatar(u,'lg')}<div style="flex:1;min-width:200px"><h2>${esc(m.name)}</h2><div class="psub">${esc(m.role)} · Team SEO</div>
+        <div class="chips">${own.map(p=>`<span class="chip">Nắm ${esc(p.name)}</span>`).join('')}${sup.map(p=>`<span class="chip n">Phụ ${esc(p.name)}</span>`).join('')}</div></div></div>
+      <div class="kpis k4">
+        <div class="kpi"><span class="l">Đúng hạn (đã trừ chờ khách)</span><span class="v">${m.adj}%</span>${deltaEl(d)}</div>
+        <div class="kpi"><span class="l">Hoàn thành tháng 10</span><span class="v">${m.done}/${m.total}</span></div>
+        <div class="kpi"><span class="l">Đang chờ khách duyệt</span><span class="v">${m.waiting} task</span></div>
+        <div class="kpi"><span class="l">Trễ trung bình</span><span class="v">${m.lateDays} ngày</span></div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="panel"><div class="panel-h"><h2>Tỷ lệ đúng hạn 6 tháng</h2><p>Tháng 5 đến tháng 10/2026</p></div><div class="chart-wrap">${monthChart(m)}</div></div>
+      <div class="panel"><div class="panel-h"><h2>Cơ cấu đầu việc</h2><p>${m.mix.reduce((a,b)=>a+b,0)} task theo nhóm</p></div>${mixBar(m.mix)}${mixRows(m.mix)}</div>
+    </div>
+    <div class="panel"><div class="panel-h"><h2>Task gần đây</h2><p>${tl.filter(t=>t.st!=='done').length} task đang mở</p></div>${taskTable(tl,{actions:true})}</div>
+  </section>`;
+}
+
+let formErr='';
+function viewTaskEntry(){
+  const ps=myProjects();
+  const mine=sortTasks(TASKS.filter(t=>isLead()||t.who===me.name));
+  return `<section class="view">
+    <div class="panel"><div class="panel-h"><h2>Thêm task mới</h2><p>Mỗi task gắn với một dự án và một nhóm việc để hệ thống tính hiệu suất</p></div>
+      <form class="form" id="taskform" novalidate>
+        <div class="field"><label for="t-proj">Dự án</label><select id="t-proj">${ps.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>
+        <div class="field"><label for="t-who">Người làm</label><select id="t-who" ${isLead()?'':'disabled'}>${(isLead()?TEAM:[member(me.name)]).map(m=>`<option ${m.name===me.name?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div>
+        <div class="field full"><label for="t-title">Tên task</label><input type="text" id="t-title" placeholder="Ví dụ: Viết lại tiêu đề 5 trang danh mục tủ áo"></div>
+        <div class="field"><label for="t-type">Nhóm việc</label><select id="t-type">${TKEYS.map(k=>`<option value="${k}">${TYPES[k].label}</option>`).join('')}</select></div>
+        <div class="field"><label for="t-due">Hạn chót</label><input type="date" id="t-due" value="${addDays(TODAY,3)}"></div>
+        <div class="field full"><label class="check" for="t-change"><input type="checkbox" id="t-change"><span><b>Task này thay đổi nội dung hoặc cấu hình website</b><span>Lưu bản trước/sau để truy xuất và khôi phục khi cần. Thay đổi sẽ hiện trong Nhật ký và trên biểu đồ dự án.</span></span></label></div>
+        <div class="field full" id="change-fields" hidden><div class="form">
+          <div class="field full"><label for="t-page">Trang hoặc khu vực bị thay đổi</label><input type="text" id="t-page" placeholder="Ví dụ: Danh mục tủ áo, template trang sản phẩm"></div>
+          <div class="field"><label for="t-before">Trước khi đổi</label><textarea id="t-before" placeholder="Dán nội dung hoặc đoạn code cũ"></textarea></div>
+          <div class="field"><label for="t-after">Sau khi đổi</label><textarea id="t-after" placeholder="Dán nội dung hoặc đoạn code mới"></textarea></div>
+        </div></div>
+        <div class="form-foot"><span class="err" id="t-err">${esc(formErr)}</span><button class="btn" type="submit">Thêm task</button></div>
+      </form>
+    </div>
+    <div class="panel"><div class="panel-h"><h2>${isLead()?'Task của cả team':'Task của tôi'}</h2><p>Bấm “Xong” khi hoàn thành, “Chờ khách” khi đang đợi khách duyệt để không bị tính trễ</p></div>
+      <div id="tasklist">${taskTable(mine,{actions:true,who:isLead()})}</div></div>
+  </section>`;
+}
+
+function viewLog(){
+  const scoped=CHANGES.filter(c=>inScope(c.p));
+  const list=scoped.filter(c=>(fProj==='all'||c.p===fProj)&&(fType==='all'||c.t===fType));
+  return `<section class="view"><div class="panel">
+    <div class="panel-h"><h2>Tất cả thay đổi</h2><p>${scoped.length} thay đổi đã ghi · ${scoped.filter(c=>c.restored).length} lần phải khôi phục bản cũ · bấm vào dòng để xem trước/sau</p></div>
+    <div class="filters" style="margin-bottom:14px">
+      <label for="f-proj">Dự án <select id="f-proj"><option value="all">Tất cả</option>${myProjects().map(p=>`<option value="${p.id}" ${fProj===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <label for="f-type">Nhóm việc <select id="f-type"><option value="all">Tất cả</option>${TKEYS.map(k=>`<option value="${k}" ${fType===k?'selected':''}>${TYPES[k].label}</option>`).join('')}</select></label>
+    </div>
+    ${list.length?`<div class="log">${list.map(entry).join('')}</div>`:'<div class="empty">Không có thay đổi nào khớp bộ lọc. Chọn “Tất cả” để xem lại toàn bộ.</div>'}
+  </div></section>`;
+}
+
+/* ================= shell, login, routing ================= */
+const $=id=>document.getElementById(id);
+let current='tong-quan';
+
+function renderLogin(){
+  const lead=USERS.filter(u=>u.lead), mem=USERS.filter(u=>!u.lead);
+  const acc=u=>{ const n=u.lead?PROJECTS.length:PROJECTS.filter(p=>p.owner===u.name||p.support===u.name).length;
+    return `<button class="acc ${u.lead?'lead':''}" data-login="${u.id}">${avatar(u)}<div><b>${esc(u.name)}</b><span>${esc(u.role)} · ${u.lead?'xem toàn bộ '+n+' dự án':'xem '+n+' dự án của mình'}</span></div></button>`; };
+  $('login').innerHTML=`<div class="login-card">
+    <div class="login-head"><div class="mark">SH</div><div><h1>SEO Hub</h1><p>Theo dõi website, tiến độ team và nguyên nhân biến động ở một chỗ</p></div></div>
+    <div class="acc-group"><span class="eyebrow">Quản lý</span><div class="acc-grid">${lead.map(acc).join('')}</div></div>
+    <div class="acc-group"><span class="eyebrow">Thành viên</span><div class="acc-grid">${mem.map(acc).join('')}</div></div>
+  </div>
+  <p class="login-note">Bản demo: chọn một tài khoản để vào, không cần mật khẩu. Leader thấy toàn bộ, thành viên chỉ thấy dự án và hiệu suất của mình.</p>`;
+  $('login').querySelectorAll('[data-login]').forEach(b=>b.addEventListener('click',()=>login(b.dataset.login)));
+}
+function login(id){
+  me=USERS.find(u=>u.id===id); if(!me) return;
+  try{ localStorage.setItem('fz-user',id); }catch(e){}
+  currentProject=null; currentMember=null; fProj='all';
+  $('login').hidden=true; $('shell').hidden=false;
+  const h=(location.hash||'').slice(1);
+  show(VIEWS[h]?h:'tong-quan');
+}
+function logout(){ me=null; try{ localStorage.removeItem('fz-user'); }catch(e){} $('shell').hidden=true; $('login').hidden=false; renderLogin(); window.scrollTo({top:0}); }
+
+function renderSide(){
+  const oa=openAlerts().length;
+  const items=[['tong-quan','grid','Tổng quan'],['canh-bao','bell','Cảnh báo'],['du-an','folder','Dự án'],
+    isLead()?['doi-ngu','users','Đội ngũ']:['thanh-vien','user','Hồ sơ của tôi'],['nhap-task','plus','Nhập task'],['nhat-ky','history','Nhật ký thay đổi']];
+  const active=(current==='thanh-vien'&&isLead())?'doi-ngu':current;
+  $('side').innerHTML=`<div class="side-brand"><div class="mark">SH</div><div><b>SEO Hub</b><span>Team SEO</span></div></div>
+    <nav class="nav" aria-label="Điều hướng">${items.map(([k,ic,l])=>`<button class="nav-item" data-nav="${k}" ${active===k?'aria-current="page"':''}>${icon(ic)}<span>${l}</span>${k==='canh-bao'&&oa?`<span class="count">${oa}</span>`:''}</button>`).join('')}</nav>
+    <div class="side-foot">
+      <div class="me">${avatar(me)}<div><b>${esc(me.name)}</b><span>${esc(me.role)}</span></div></div>
+      <div class="scope">Đang xem: ${isLead()?'toàn bộ '+PROJECTS.length+' dự án':myProjects().length+' dự án của bạn'}</div>
+      <button class="btn-ghost" id="logout">${icon('out')}Đổi tài khoản</button>
+    </div>`;
+  $('side').querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{ show(b.dataset.nav); window.scrollTo({top:0}); }));
+  $('logout').addEventListener('click',logout);
+}
+
+function show(v){
+  if(!VIEWS[v]) v='tong-quan';
+  if(v==='doi-ngu'&&!isLead()) v='thanh-vien';
+  current=v;
+  const V=VIEWS[v];
+  $('pagehead').innerHTML=`<div><h1>${V.title}</h1><p>${V.sub()}</p></div><div class="period">Kỳ đánh giá <strong>Tháng 10/2026</strong> · cập nhật 26/10</div>`;
+  $('app').innerHTML=V.render();
+  renderSide();
+  bind();
+}
+
+let toastT;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{t.hidden=true;},2600); }
+
+function bindTaskActions(root){
+  root.querySelectorAll('[data-done]').forEach(b=>b.addEventListener('click',()=>{
+    const t=TASKS[+b.dataset.done]; if(!t) return;
+    t.st='done'; t.doneAt=TODAY; const m=member(t.who); if(m) m.done=Math.min(m.total,m.done+1);
+    refreshTaskList(); toast('Đã đánh dấu hoàn thành: '+t.title);
+  }));
+  root.querySelectorAll('[data-wait]').forEach(b=>b.addEventListener('click',()=>{
+    const t=TASKS[+b.dataset.wait]; if(!t) return;
+    t.st='waiting'; t.note=t.note||'Chờ khách duyệt'; const m=member(t.who); if(m) m.waiting++;
+    refreshTaskList(); toast('Đã chuyển sang chờ khách duyệt');
+  }));
+}
+function refreshTaskList(){
+  const box=$('tasklist');
+  if(box){ box.innerHTML=taskTable(sortTasks(TASKS.filter(t=>isLead()||t.who===me.name)),{actions:true,who:isLead()}); bindTaskActions(box); renderSide(); }
+  else show(current);
+}
+
+function bind(){
+  const app=$('app');
+  app.querySelectorAll('[data-open]').forEach(el=>{
+    const go=()=>{ currentProject=el.dataset.open; show('du-an'); window.scrollTo({top:0}); };
+    el.addEventListener('click',go);
+    if(el.tagName==='TR') el.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
+  });
+  app.querySelectorAll('[data-pick]').forEach(el=>el.addEventListener('click',()=>{ currentProject=el.dataset.pick; show('du-an'); }));
+  app.querySelectorAll('[data-member]').forEach(el=>el.addEventListener('click',()=>{ currentMember=el.dataset.member; show('thanh-vien'); window.scrollTo({top:0}); }));
+  app.querySelectorAll('[data-af]').forEach(el=>el.addEventListener('click',()=>{ alertFilter=el.dataset.af; show('canh-bao'); }));
+  app.querySelectorAll('[data-take]').forEach(el=>el.addEventListener('click',()=>{ const a=ALERTS.find(x=>x.id===+el.dataset.take); if(!a) return; a.state='doing'; if(!isLead()) a.who=me.name; show('canh-bao'); toast(`${a.who} đã nhận xử lý cảnh báo ${byId(a.p).name}`); }));
+  app.querySelectorAll('[data-fix]').forEach(el=>el.addEventListener('click',()=>{ const a=ALERTS.find(x=>x.id===+el.dataset.fix); if(!a) return; a.state='done'; show('canh-bao'); toast('Đã đánh dấu xử lý xong'); }));
+  bindTaskActions(app);
+  const fp=$('f-proj'), ft=$('f-type');
+  if(fp) fp.addEventListener('change',e=>{ fProj=e.target.value; show('nhat-ky'); });
+  if(ft) ft.addEventListener('change',e=>{ fType=e.target.value; show('nhat-ky'); });
+  const form=$('taskform');
+  if(form){
+    const cb=$('t-change'), cf=$('change-fields');
+    cb.addEventListener('change',()=>{ cf.hidden=!cb.checked; });
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      const title=$('t-title').value.trim(), due=$('t-due').value, p=$('t-proj').value, who=$('t-who').value, t=$('t-type').value;
+      if(!title){ $('t-err').textContent='Nhập tên task trước khi thêm.'; $('t-title').focus(); return; }
+      if(!due){ $('t-err').textContent='Chọn hạn chót cho task.'; $('t-due').focus(); return; }
+      TASKS.unshift({p, who, t, title, due, st:'doing', isNew:true});
+      const m=member(who); if(m){ m.total++; m.mix[TKEYS.indexOf(t)]++; }
+      let extra='';
+      if(cb.checked){
+        CHANGES.unshift({p, d:TODAY, t, page:$('t-page').value.trim()||'Chưa ghi trang', by:who, title, before:$('t-before').value.trim()||'—', after:$('t-after').value.trim()||'—', res:'Chờ đo kết quả', rc:'neutral', bk:'Đã lưu bản cũ', restored:false});
+        extra=' và lưu bản trước/sau vào Nhật ký';
+      }
+      show('nhap-task');
+      toast('Đã thêm task'+extra);
+    });
+  }
+}
+
+/* boot */
+renderLogin();
+let saved=null; try{ saved=localStorage.getItem('fz-user'); }catch(e){}
+if(saved&&USERS.some(u=>u.id===saved)) login(saved); else $('login').hidden=false;
+</script>
+
+</body></html>
