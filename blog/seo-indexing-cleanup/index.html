@@ -63,7 +63,7 @@
 <section id="doc-duoc-noi-dung">
 <h2>1. Google và bot AI có đọc được nội dung của bạn không?</h2>
 <p>Đây là bước kiểm tra đầu tiên. Nếu nội dung chính không có trong HTML mà máy chủ trả về, mọi tối ưu khác đều vô nghĩa.</p>
-<p>Nhiều website dựng nội dung bằng JavaScript sau khi trang tải xong (client-side rendering). Googlebot có chạy JavaScript, nhưng việc kết xuất (rendering) diễn ra ở bước sau và tốn tài nguyên hơn. Với bot của công cụ AI, tình hình khó hơn: theo khảo sát của Vercel (12/2024), bot của OpenAI, Anthropic, Perplexity và Meta tải file JavaScript nhưng không chạy. Chỉ Gemini (dùng hạ tầng của Google) và Applebot là kết xuất được JavaScript.</p>
+<p>Nhiều website dựng nội dung bằng JavaScript sau khi trang tải xong (client-side rendering). Googlebot có chạy JavaScript, nhưng việc kết xuất (rendering) diễn ra ở bước sau và tốn tài nguyên hơn. Với bot của công cụ AI, tình hình khó hơn: theo khảo sát của Vercel (12/2024), bot của OpenAI, Anthropic, Perplexity và Meta tải file JavaScript nhưng không chạy. Chỉ Gemini (dùng hạ tầng của Google) và Applebot là kết xuất được JavaScript. Phép thử trên hai bản CSR và SSR, kèm ảnh chụp, có trong bài <a href="/blog/ai-bot-doc-javascript/">AI bot có đọc được JavaScript không</a>.</p>
 <h3>Cách kiểm tra</h3>
 <ol>
 <li>Mở trang, bấm <code>Ctrl + U</code> để xem mã nguồn gốc. Tìm một câu trong nội dung chính.</li>
