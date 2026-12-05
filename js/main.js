@@ -112,6 +112,13 @@ const PMH_CHAT = true;
   const status = form.querySelector('.lf-status');
   const submit = form.querySelector('button[type="submit"]');
   const loadedAt = Date.now();
+  const isEn = document.documentElement.lang === 'en';
+  const pv = document.createElement('p');
+  const pvLink = document.createElement('a');
+  pvLink.href = isEn ? '/en/privacy-policy/' : '/chinh-sach-quyen-rieng-tu/';
+  pvLink.textContent = isEn ? 'Privacy Policy' : 'Chính sách quyền riêng tư';
+  pv.append(isEn ? 'See the ' : 'Xem ', pvLink, '.');
+  form.append(pv);
   const say = (msg, cls) => { status.textContent = msg; status.className = 'lf-status' + (cls ? ' ' + cls : ''); };
 
   form.addEventListener('submit', async (e) => {
@@ -194,7 +201,7 @@ const PMH_CHAT = true;
   const form = h('form', { class: 'cb-form' }, [input, send]);
   const panel = h('section', { class: 'cb-panel', id: 'cb-panel', role: 'dialog', 'aria-labelledby': 'cb-title', hidden: '' }, [
     h('header', { class: 'cb-head' }, [h('div', {}, [h('p', { class: 'cb-title', id: 'cb-title' }, T.title), h('p', { class: 'cb-sub' }, T.sub)]), closeBtn]),
-    log, chips, form, h('p', { class: 'cb-note' }, T.note),
+    log, chips, form, h('p', { class: 'cb-note' }, [T.note + ' ', h('a', { href: en ? '/en/privacy-policy/' : '/chinh-sach-quyen-rieng-tu/' }, en ? 'Privacy Policy' : 'Quyền riêng tư')]),
   ]);
   document.body.append(btn, panel);
 

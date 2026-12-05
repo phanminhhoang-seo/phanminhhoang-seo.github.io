@@ -75,3 +75,9 @@
 ## Liên hệ
 - Email: hoangphan.180197@gmail.com
 - LinkedIn: https://www.linkedin.com/in/phan-minh-hoang-lead
+
+## Chính sách
+- [Chính sách quyền riêng tư](https://phanminhhoang-seo.github.io/chinh-sach-quyen-rieng-tu/): Website phanminhhoang-seo.github.io thu thập dữ liệu gì qua form, trợ lý AI và cookie, dùng để làm gì và cách yêu cầu xem, sửa, xoá.
+- [Privacy Policy](https://phanminhhoang-seo.github.io/en/privacy-policy/): What phanminhhoang-seo.github.io collects through its form, AI assistant and cookies, why, and how to ask to see, correct or delete your data.
+- [Điều khoản sử dụng](https://phanminhhoang-seo.github.io/dieu-khoan-su-dung/): Điều khoản khi dùng website phanminhhoang-seo.github.io: nội dung tham khảo, trợ lý AI, bản quyền, liên kết ngoài và giới hạn trách nhiệm.
+- [Terms of Use](https://phanminhhoang-seo.github.io/en/terms-of-use/): Terms for using phanminhhoang-seo.github.io: reference content, the AI assistant, content rights, external links and limits of liability.
