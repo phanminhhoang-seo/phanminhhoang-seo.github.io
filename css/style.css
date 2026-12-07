@@ -522,3 +522,25 @@ main:has(#f-seo:checked) .blog-list:not([data-cl="seo"]) { display: none; }
 @media print { .cb-btn, .cb-panel { display: none !important; } }
 
 .prose .update { background: var(--paper); border-left: 3px solid var(--ctr); border-radius: 6px; padding: 10px 14px; font-size: .95rem; }
+
+/* Consent: form checkbox, chat gate, cookie banner */
+.lf-consent { margin: 14px 0 0; }
+.lf-consent label { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; line-height: 1.5; cursor: pointer; }
+.lf-consent input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.lf-consent a { text-decoration: underline; }
+.lf-consent input[aria-invalid="true"] { outline: 2px solid #c5221f; outline-offset: 2px; }
+.cb-gate { padding: 10px 14px; border-top: 1px solid rgba(0,0,0,.08); background: #f7f8fa; }
+.cb-gate[hidden] { display: none; }
+.cb-gate p { margin: 0 0 8px; font-size: .8rem; line-height: 1.5; color: var(--muted); }
+.cb-gate-btn { font: inherit; font-weight: 600; font-size: .85rem; padding: 8px 14px; border: 0; border-radius: 8px; background: #1a73e8; color: #fff; cursor: pointer; }
+.cb-input:disabled, .cb-send:disabled { opacity: .5; cursor: not-allowed; }
+.ck-bar { position: fixed; left: 16px; bottom: 16px; z-index: 2147483000; max-width: 460px; background: #fff; color: #1f2430; border: 1px solid rgba(0,0,0,.12); border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.16); padding: 14px 16px; }
+.ck-bar[hidden] { display: none; }
+.ck-bar p { margin: 0 0 10px; font-size: .88rem; line-height: 1.5; }
+.ck-bar a { text-decoration: underline; }
+.ck-actions { display: flex; gap: 8px; }
+.ck-ok, .ck-no { font: inherit; font-weight: 600; font-size: .88rem; padding: 8px 16px; border-radius: 8px; cursor: pointer; border: 1px solid #1a73e8; }
+.ck-ok { background: #1a73e8; color: #fff; }
+.ck-no { background: #fff; color: #1a73e8; }
+.ck-link { font: inherit; background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; }
+@media (max-width: 600px) { .ck-bar { left: 10px; right: 10px; bottom: 10px; max-width: none; } }

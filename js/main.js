@@ -113,18 +113,35 @@ const PMH_CHAT = true;
   const submit = form.querySelector('button[type="submit"]');
   const loadedAt = Date.now();
   const isEn = document.documentElement.lang === 'en';
-  const pv = document.createElement('p');
+  const CONSENT_VER = '2026-12-07';
+  const consentP = document.createElement('p');
+  consentP.className = 'lf-consent';
+  const consentLabel = document.createElement('label');
+  const consentBox = document.createElement('input');
+  consentBox.type = 'checkbox';
+  consentBox.name = 'consent';
+  consentBox.id = 'lf-consent';
+  consentBox.required = true;
+  const consentSpan = document.createElement('span');
   const pvLink = document.createElement('a');
   pvLink.href = isEn ? '/en/privacy-policy/' : '/chinh-sach-quyen-rieng-tu/';
+  pvLink.target = '_blank';
+  pvLink.rel = 'noopener';
   pvLink.textContent = isEn ? 'Privacy Policy' : 'Chính sách quyền riêng tư';
-  pv.append(isEn ? 'See the ' : 'Xem ', pvLink, '.');
-  form.append(pv);
+  consentSpan.append(
+    isEn ? 'I agree that my details are used to contact me back, and stored and processed by Google (outside Vietnam), as described in the ' : 'Tôi đồng ý để thông tin trên được dùng để liên hệ lại với tôi, và được lưu, xử lý bởi Google (máy chủ ngoài Việt Nam) theo ',
+    pvLink, '. *'
+  );
+  consentLabel.append(consentBox, consentSpan);
+  consentP.append(consentLabel);
+  const actions = form.querySelector('.lf-actions');
+  if (actions) form.insertBefore(consentP, actions); else form.append(consentP);
   const say = (msg, cls) => { status.textContent = msg; status.className = 'lf-status' + (cls ? ' ' + cls : ''); };
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = form.elements;
-    [f.name, f.email, f.phone, f.message].forEach((el) => el.removeAttribute('aria-invalid'));
+    [f.name, f.email, f.phone, f.message, f.consent].forEach((el) => el.removeAttribute('aria-invalid'));
     const bad = (el, msg) => { el.setAttribute('aria-invalid', 'true'); el.focus(); say(msg, 'err'); };
     if (!f.name.value.trim()) return bad(f.name, 'Vui lòng nhập họ tên.');
     const email = f.email.value.trim(), phone = f.phone.value.trim();
@@ -132,10 +149,16 @@ const PMH_CHAT = true;
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad(f.email, 'Email chưa đúng định dạng.');
     if (phone && phone.replace(/\D/g, '').length < 9) return bad(f.phone, 'Số điện thoại chưa đúng.');
     if (!f.message.value.trim()) return bad(f.message, 'Vui lòng nhập nội dung.');
+    if (!f.consent.checked) return bad(f.consent, isEn ? 'Please tick the box to agree.' : 'Vui lòng tick ô đồng ý để gửi thông tin.');
     if (f.company_url.value) return;
     if (!FORM_ENDPOINT) return say('Form đang được thiết lập. Vui lòng liên hệ qua email hoặc Zalo bên dưới.', 'err');
 
     const data = new URLSearchParams(new FormData(form));
+    const consentAt = new Date().toISOString();
+    data.set('consent', '1');
+    data.set('consent_at', consentAt);
+    data.set('consent_ver', CONSENT_VER);
+    data.set('message', data.get('message') + '\n\n[Đồng ý xử lý dữ liệu: ' + consentAt + ' | chính sách ' + CONSENT_VER + ']');
     data.set('page', location.href);
     data.set('t', String(Date.now() - loadedAt));
     submit.disabled = true; say('Đang gửi…');
@@ -161,6 +184,8 @@ const PMH_CHAT = true;
     close: 'Close chat', placeholder: 'Type your question…', send: 'Send',
     hello: 'Hi! I am the AI assistant on Hoàng\'s website. Ask me about SEO, GEO services or the 1-on-1 courses.',
     note: 'AI answers may be wrong. Chats are saved so Hoàng can follow up.',
+    gate: 'Before you chat: your messages are saved and sent to Anthropic (Claude) and Google (Gemini), outside Vietnam, to generate answers. Answers are produced automatically by AI. Please do not enter sensitive information.',
+    gateBtn: 'I agree, start chat',
     err: 'Sorry, something went wrong. Please try again, or email hoangphan.180197@gmail.com.',
     chips: ['What does the GEO service include?', 'How much is the SEO course?', 'How is SEO priced?'],
   } : {
@@ -168,6 +193,8 @@ const PMH_CHAT = true;
     close: 'Đóng khung chat', placeholder: 'Nhập câu hỏi của bạn…', send: 'Gửi',
     hello: 'Chào bạn! Mình là trợ lý AI trên website của Hoàng. Bạn cứ hỏi về dịch vụ SEO, GEO hoặc các khoá học 1 kèm 1 nhé.',
     note: 'Trợ lý AI có thể trả lời chưa chính xác. Nội dung chat được lưu lại để Hoàng hỗ trợ bạn.',
+    gate: 'Trước khi chat: nội dung bạn nhập được lưu lại và gửi tới Anthropic (Claude), Google (Gemini) ở nước ngoài để tạo câu trả lời. Câu trả lời do AI tạo tự động. Vui lòng không nhập thông tin nhạy cảm (CCCD, thẻ, mật khẩu).',
+    gateBtn: 'Đồng ý và bắt đầu chat',
     err: 'Xin lỗi, có lỗi khi gửi. Bạn thử lại hoặc liên hệ Zalo 0382 65 7845 nhé.',
     chips: ['Dịch vụ GEO gồm những gì?', 'Học phí khoá học SEO?', 'Báo giá SEO thế nào?'],
   };
@@ -199,9 +226,17 @@ const PMH_CHAT = true;
   const input = h('textarea', { class: 'cb-input', rows: '1', maxlength: '800', placeholder: T.placeholder, 'aria-label': T.placeholder });
   const send = h('button', { class: 'cb-send', type: 'submit' }, T.send);
   const form = h('form', { class: 'cb-form' }, [input, send]);
+  let consented = !!ss.get('pmh-chat-consent');
+  const gateBtn = h('button', { type: 'button', class: 'cb-gate-btn' }, T.gateBtn);
+  const gate = h('div', { class: 'cb-gate' }, [h('p', {}, T.gate), gateBtn]);
+  const applyGate = () => {
+    gate.hidden = consented;
+    input.disabled = !consented;
+    send.disabled = !consented;
+  };
   const panel = h('section', { class: 'cb-panel', id: 'cb-panel', role: 'dialog', 'aria-labelledby': 'cb-title', hidden: '' }, [
     h('header', { class: 'cb-head' }, [h('div', {}, [h('p', { class: 'cb-title', id: 'cb-title' }, T.title), h('p', { class: 'cb-sub' }, T.sub)]), closeBtn]),
-    log, chips, form, h('p', { class: 'cb-note' }, [T.note + ' ', h('a', { href: en ? '/en/privacy-policy/' : '/chinh-sach-quyen-rieng-tu/' }, en ? 'Privacy Policy' : 'Quyền riêng tư')]),
+    log, chips, gate, form, h('p', { class: 'cb-note' }, [T.note + ' ', h('a', { href: en ? '/en/privacy-policy/' : '/chinh-sach-quyen-rieng-tu/' }, en ? 'Privacy Policy' : 'Quyền riêng tư')]),
   ]);
   document.body.append(btn, panel);
 
@@ -234,6 +269,13 @@ const PMH_CHAT = true;
       chips.append(b);
     });
   };
+  applyGate();
+  gateBtn.addEventListener('click', () => {
+    consented = true;
+    ss.set('pmh-chat-consent', new Date().toISOString());
+    applyGate();
+    input.focus();
+  });
   bubble('model', T.hello);
   hist.forEach((m) => bubble(m.role, m.text));
   drawChips();
@@ -242,6 +284,7 @@ const PMH_CHAT = true;
   const ask = async (text) => {
     text = text.trim().slice(0, 800);
     if (!text || busy) return;
+    if (!consented) { gateBtn.focus(); return; }
     busy = true; send.disabled = true;
     const prev = hist.slice(-24);
     bubble('user', text);
@@ -253,7 +296,7 @@ const PMH_CHAT = true;
     if (hist.length === 1 && typeof gtag === 'function') gtag('event', 'chat_start');
     let reply = '';
     try {
-      const body = new URLSearchParams({ action: 'chat', cid: sid, message: text, history: JSON.stringify(prev), page: location.href, lang: en ? 'en' : 'vi' });
+      const body = new URLSearchParams({ action: 'chat', cid: sid, message: text, history: JSON.stringify(prev), page: location.href, lang: en ? 'en' : 'vi', consent: '1', consent_at: ss.get('pmh-chat-consent') || '' });
       const res = await fetch(PMH_ENDPOINT, { method: 'POST', body });
       const data = await res.json();
       reply = (data && data.reply) || '';
@@ -277,4 +320,54 @@ const PMH_CHAT = true;
   form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input.value); } });
   input.addEventListener('input', () => { input.style.height = ''; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; });
+})();
+
+(() => {
+  'use strict';
+  const KEY = 'pmh-cookie';
+  const en = document.documentElement.lang === 'en';
+  const T = en ? {
+    text: 'This site uses cookies from Google Analytics to measure visits. They are only turned on if you accept.',
+    ok: 'Accept', no: 'Decline', more: 'Privacy Policy', set: 'Cookie settings',
+    href: '/en/privacy-policy/',
+  } : {
+    text: 'Website dùng cookie của Google Analytics để đo lượt truy cập. Cookie chỉ được bật khi bạn chấp nhận.',
+    ok: 'Chấp nhận', no: 'Từ chối', more: 'Chính sách quyền riêng tư', set: 'Cài đặt cookie',
+    href: '/chinh-sach-quyen-rieng-tu/',
+  };
+  const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+  const put = (v) => { try { localStorage.setItem(KEY, v); } catch (e) { } };
+  const apply = (v) => {
+    if (typeof gtag !== 'function') return;
+    const s = v === 'granted' ? 'granted' : 'denied';
+    gtag('consent', 'update', { ad_storage: s, ad_user_data: s, ad_personalization: s, analytics_storage: s });
+  };
+  const mk = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; };
+
+  const bar = mk('div', 'ck-bar');
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', T.set);
+  bar.hidden = true;
+  const p = mk('p', '', T.text + ' ');
+  const a = mk('a', '', T.more); a.href = T.href;
+  p.append(a);
+  const okBtn = mk('button', 'ck-ok', T.ok); okBtn.type = 'button';
+  const noBtn = mk('button', 'ck-no', T.no); noBtn.type = 'button';
+  const row = mk('div', 'ck-actions'); row.append(okBtn, noBtn);
+  bar.append(p, row);
+  document.body.append(bar);
+
+  const choose = (v) => { put(v); apply(v); bar.hidden = true; };
+  okBtn.addEventListener('click', () => choose('granted'));
+  noBtn.addEventListener('click', () => choose('denied'));
+  if (!get()) bar.hidden = false;
+
+  const list = document.querySelector('.foot-links');
+  if (list) {
+    const li = document.createElement('li');
+    const b = mk('button', 'ck-link', T.set); b.type = 'button';
+    b.addEventListener('click', () => { bar.hidden = false; okBtn.focus(); });
+    li.append(b);
+    list.append(li);
+  }
 })();
