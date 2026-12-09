@@ -16,6 +16,7 @@
 - [Khoá học GEO](https://phanminhhoang-seo.github.io/dich-vu/khoa-hoc-geo/): Khoá học GEO 1 kèm 1, 9 buổi online, học trên chính website của bạn: cách AI chọn nguồn, bot AI, nội dung dễ trích dẫn, đo lường GEO. Học phí 15.000.000đ.
 
 ## Bài viết
+- [Case study GEO: từ khoá “khoá học geo” xuất hiện trên ChatGPT, Gemini và Perplexity](https://phanminhhoang-seo.github.io/blog/case-study-khoa-hoc-geo/): Gõ “khoá học geo” trên ChatGPT, Gemini và Perplexity, cả ba đều nhắc tới khoá học trên website này. Vì sao chọn ngách nhỏ, cách nghĩ phía sau và lead học viên.
 - [AI bot có đọc được JavaScript không? SSR, CSR và cách kiểm tra trong 5 phút](https://phanminhhoang-seo.github.io/blog/ai-bot-doc-javascript/): Phần lớn bot AI như GPTBot, ClaudeBot, PerplexityBot không chạy JavaScript. Xem ảnh chụp trang CSR và SSR, cùng 4 bước tự kiểm tra website của bạn.
 - [Search Console có lượt nhấp và CTR từ AI Overviews, AI Mode: đọc số liệu thế nào](https://phanminhhoang-seo.github.io/blog/search-console-click-ctr-ai/): Từ 1/12/2026, báo cáo AI tạo sinh trong Search Console có lượt nhấp và CTR. Google đếm thế nào, số liệu thật sau 28 ngày và những gì vẫn chưa có.
 - [Search Console now shows clicks and CTR from AI Overviews and AI Mode: how to read the data](https://phanminhhoang-seo.github.io/en/blog/search-console-ai-clicks-ctr/): Since 1 Dec 2026, Search Console's generative AI reports show clicks and CTR. How Google counts them, 28 days of real data, and what's still missing.

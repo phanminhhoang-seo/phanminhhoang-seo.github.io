@@ -442,6 +442,7 @@ main > section { padding-block: 64px; }
 .blog-filter input:checked + label { background: var(--ink); color: #fff; box-shadow: none; }
 .blog-filter input:checked + label span { color: #c9d1dc; }
 .blog-filter input:focus-visible + label { outline: 3px solid var(--clicks); outline-offset: 2px; }
+main:has(#f-case:checked) .blog-list:not([data-cl="case"]),
 main:has(#f-news:checked) .blog-list:not([data-cl="news"]),
 main:has(#f-geo:checked) .blog-list:not([data-cl="geo"]),
 main:has(#f-seo:checked) .blog-list:not([data-cl="seo"]) { display: none; }
