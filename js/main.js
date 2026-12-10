@@ -344,10 +344,13 @@ const PMH_CHAT = true;
   };
   const mk = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; };
 
+  const wrap = mk('div', 'ck-overlay');
+  wrap.hidden = true;
   const bar = mk('div', 'ck-bar');
-  bar.setAttribute('role', 'region');
+  bar.setAttribute('role', 'dialog');
+  bar.setAttribute('aria-modal', 'true');
   bar.setAttribute('aria-label', T.set);
-  bar.hidden = true;
+  wrap.append(bar);
   const p = mk('p', '', T.text + ' ');
   const a = mk('a', '', T.more); a.href = T.href;
   p.append(a);
@@ -355,18 +358,26 @@ const PMH_CHAT = true;
   const noBtn = mk('button', 'ck-no', T.no); noBtn.type = 'button';
   const row = mk('div', 'ck-actions'); row.append(okBtn, noBtn);
   bar.append(p, row);
-  document.body.append(bar);
+  document.body.append(wrap);
 
-  const choose = (v) => { put(v); apply(v); bar.hidden = true; };
+  const show = () => { wrap.hidden = false; document.documentElement.classList.add('ck-lock'); okBtn.focus(); };
+  const hide = () => { wrap.hidden = true; document.documentElement.classList.remove('ck-lock'); };
+  bar.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); noBtn.focus(); }
+    else if (!e.shiftKey && document.activeElement === noBtn) { e.preventDefault(); a.focus(); }
+  });
+  const choose = (v) => { put(v); apply(v); hide(); };
   okBtn.addEventListener('click', () => choose('granted'));
   noBtn.addEventListener('click', () => choose('denied'));
-  if (!get()) bar.hidden = false;
+  const onPolicy = location.pathname.replace(/\/+$/, '/') === T.href;
+  if (!get() && !onPolicy) show();
 
   const list = document.querySelector('.foot-links');
   if (list) {
     const li = document.createElement('li');
     const b = mk('button', 'ck-link', T.set); b.type = 'button';
-    b.addEventListener('click', () => { bar.hidden = false; okBtn.focus(); });
+    b.addEventListener('click', show);
     li.append(b);
     list.append(li);
   }
