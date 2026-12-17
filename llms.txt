@@ -22,6 +22,7 @@
 - [Xoá logo Gemini và nén ảnh WebP hàng loạt](https://phanminhhoang-seo.github.io/cong-cu/xu-ly-anh-ai/): Xoá logo Gemini trên ảnh AI, nén sang WebP, đặt tên file không dấu và lấy thẻ img có sẵn kích thước, ngay trên trình duyệt.
 
 ## Bài viết
+- [ChatGPT Skydive là gì? Cách đăng ký dùng thử và những điểm nổi bật](https://phanminhhoang-seo.github.io/blog/chatgpt-skydive/): Skydive cho ChatGPT nhìn màn hình và điều khiển máy Mac theo lời nói. Gói nào dùng được, giá bao nhiêu, cách bật từng bước, điểm mạnh và điểm cần dè chừng.
 - [AI bot có đọc được JavaScript không? SSR, CSR và cách kiểm tra trong 5 phút](https://phanminhhoang-seo.github.io/blog/ai-bot-doc-javascript/): Phần lớn bot AI như GPTBot, ClaudeBot, PerplexityBot không chạy JavaScript. Xem ảnh chụp trang CSR và SSR, cùng 4 bước tự kiểm tra website của bạn.
 - [Search Console có lượt nhấp và CTR từ AI Overviews, AI Mode: đọc số liệu thế nào](https://phanminhhoang-seo.github.io/blog/search-console-click-ctr-ai/): Từ 1/12/2026, báo cáo AI tạo sinh trong Search Console có lượt nhấp và CTR. Google đếm thế nào, số liệu thật sau 28 ngày và những gì vẫn chưa có.
 - [Search Console now shows clicks and CTR from AI Overviews and AI Mode: how to read the data](https://phanminhhoang-seo.github.io/en/blog/search-console-ai-clicks-ctr/): Since 1 Dec 2026, Search Console's generative AI reports show clicks and CTR. How Google counts them, 28 days of real data, and what's still missing.
