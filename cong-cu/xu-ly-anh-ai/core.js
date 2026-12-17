@@ -254,5 +254,35 @@
     return new Blob(parts.concat(dir, [new Uint8Array(e.buffer)]), { type: 'application/zip' });
   }
 
-  root.AnhAI = { loadMask: loadMask, detect: detect, clean: clean, stamp: stamp, slug: slug, zip: zip, canvas: canvas };
+  /* Ghi dấu "ảnh do AI tạo" theo chuẩn IPTC (DigitalSourceType) vào WebP, JPG, PNG */
+  var XMP = '<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" Iptc4xmpExt:DigitalSourceType="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"/></rdf:RDF></x:xmpmeta><?xpacket end="w"?>';
+  function join(list) { var n = list.reduce(function (s, a) { return s + a.length; }, 0), o = new Uint8Array(n), p = 0; list.forEach(function (a) { o.set(a, p); p += a.length; }); return o; }
+  function ascii(s) { return new TextEncoder().encode(s); }
+  function u32(v, le) { var b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v, le); return b; }
+  function crc(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function markAI(blob, w, h) {
+    return blob.arrayBuffer().then(function (buf) {
+      var b = new Uint8Array(buf), x = ascii(XMP), out;
+      if (b[0] === 0xFF && b[1] === 0xD8) {
+        var body = join([ascii('http://ns.adobe.com/xap/1.0/\0'), x]), n = body.length + 2;
+        out = join([b.subarray(0, 2), new Uint8Array([0xFF, 0xE1, n >> 8, n & 255]), body, b.subarray(2)]);
+      } else if (b[0] === 0x89 && b[1] === 0x50) {
+        var d = join([ascii('iTXtXML:com.adobe.xmp'), new Uint8Array(5), x]);
+        out = join([b.subarray(0, 33), u32(d.length - 4), d, u32(crc(d)), b.subarray(33)]);
+      } else if (b[0] === 0x52 && b[8] === 0x57) {
+        var first = String.fromCharCode(b[12], b[13], b[14], b[15]), rest = b.subarray(12), head;
+        if (first === 'VP8X') { head = rest.slice(0, 18); head[8] |= 4; rest = rest.subarray(18); }
+        else {
+          head = new Uint8Array(18); head.set(ascii('VP8X')); head[4] = 10;
+          head[8] = 4 | (first === 'VP8L' && (b[24] & 0x10) ? 0x10 : 0);
+          [w - 1, h - 1].forEach(function (v, i) { head[12 + i * 3] = v & 255; head[13 + i * 3] = v >> 8 & 255; head[14 + i * 3] = v >> 16 & 255; });
+        }
+        var data = join([head, rest, ascii('XMP '), u32(x.length, true), x, new Uint8Array(x.length & 1)]);
+        out = join([ascii('RIFF'), u32(data.length + 4, true), ascii('WEBP'), data]);
+      } else throw new Error('mark');
+      return new Blob([out], { type: blob.type });
+    });
+  }
+
+  root.AnhAI = { markAI: markAI, loadMask: loadMask, detect: detect, clean: clean, stamp: stamp, slug: slug, zip: zip, canvas: canvas };
 })(window);

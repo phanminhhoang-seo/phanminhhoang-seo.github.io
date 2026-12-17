@@ -2,7 +2,7 @@
   'use strict';
   var A = window.AnhAI, $ = function (s, r) { return (r || document).querySelector(s); };
   var file = $('#t-file'), drop = $('.drop'), rows = $('.rows'), tpl = $('#t-row'), side = $('.side'), say = $('#t-sum'), err = $('#t-err');
-  var opt = { logo: $('#o-logo'), name: $('#o-name'), type: $('#o-type'), max: $('#o-max'), q: $('#o-q') };
+  var opt = { logo: $('#o-logo'), ai: $('#o-ai'), name: $('#o-name'), type: $('#o-type'), max: $('#o-max'), q: $('#o-q') };
   var items = [], MAX_SIDE = 8192, queue = Promise.resolve();
   var EXT = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
 
@@ -11,7 +11,9 @@
   function breathe() { return new Promise(function (r) { setTimeout(r, 20); }); }
   function fullName(it) { return it.name + '.' + it.ext; }
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
-  function tag(it) { return '<img src="/images/' + fullName(it) + '" width="' + it.w + '" height="' + it.h + '" alt="' + esc(it.alt.value.trim()) + '" loading="lazy" decoding="async">'; }
+  function isAI(it) { return opt.ai.checked || !!it.logo; } /* có logo Gemini thì chắc chắn là ảnh AI */
+  function tag(it) { var t = img(it); return it.marked ? '<figure>\n  ' + t + '\n  <figcaption>Ảnh tạo bằng AI</figcaption>\n</figure>' : t; }
+  function img(it) { return '<img src="/images/' + fullName(it) + '" width="' + it.w + '" height="' + it.h + '" alt="' + esc(it.alt.value.trim()) + '" loading="lazy" decoding="async">'; }
 
   function unique(base, me) {
     var n = base || 'anh', k = 2;
@@ -75,9 +77,13 @@
     var type = opt.type.value, from = opt.logo.checked && it.work ? it.work : it.orig, c = resize(from, +opt.max.value, type === 'image/jpeg');
     return new Promise(function (r) { c.toBlob(r, type, opt.q.value / 100); }).then(function (b) {
       if (!b) throw new Error('encode');
+      it.marked = isAI(it);
+      return it.marked ? A.markAI(b, c.width, c.height) : b;
+    }).then(function (b) {
       it.blob = b; it.w = c.width; it.h = c.height; it.ext = EXT[b.type] || 'png';
       var d = Math.round((1 - b.size / it.src.size) * 100);
       $('.size', it.el).textContent = kb(it.src.size) + ' → ' + kb(b.size) + (d > 0 ? ' (nhẹ hơn ' + d + '%)' : d < 0 ? ' (nặng hơn ' + -d + '%)' : '') + ' · ' + it.w + ' × ' + it.h + ' px' + (b.type !== type ? ' · Trình duyệt này không xuất được WebP nên dùng PNG' : '');
+      $('.ai', it.el).hidden = !it.marked;
       $('.ext', it.el).textContent = '.' + it.ext;
       $('.a-dl', it.el).disabled = false;
     });
@@ -157,6 +163,7 @@
     document.addEventListener('paste', function (e) { var f = e.clipboardData && e.clipboardData.files; if (f && f.length) add(f); });
     $('#b-sample').addEventListener('click', sample);
     opt.logo.addEventListener('change', function () { redo(true); });
+    opt.ai.addEventListener('change', function () { redo(); });
     opt.type.addEventListener('change', function () { opt.q.disabled = opt.type.value === 'image/png'; redo(); });
     opt.max.addEventListener('change', function () { redo(); });
     opt.q.addEventListener('input', function () { $('#o-qv').textContent = opt.q.value; });
