@@ -22,7 +22,11 @@
   }
   function autoName(it) {
     var key = A.slug(opt.name.value);
-    it.name = ''; it.name = unique(key || A.slug(it.src.name.replace(/\.[^.]+$/, '')), it); it.nameIn.value = it.name;
+    it.name = ''; it.name = unique(key || A.slug(it.src.name.replace(/\.[^.]+$/, '')), it); it.nameIn.value = it.name; label(it);
+  }
+  function label(it) { $('.fname', it.el).textContent = fullName(it); }
+  function open(it) { /* mỗi lúc chỉ mở một ảnh */
+    items.forEach(function (o) { var on = o === it; $('.more', o.el).hidden = !on; $('.a-more', o.el).textContent = on ? 'Thu gọn' : 'Chi tiết'; $('.a-more', o.el).setAttribute('aria-expanded', on); });
   }
 
   function decode(f) {
@@ -64,9 +68,11 @@
   function show(it, missed) {
     var on = opt.logo.checked, st = $('.stat', it.el), done = on && it.logo;
     st.className = 'stat' + (done ? ' ok' : '');
-    st.textContent = !on ? 'Giữ nguyên ảnh, chỉ nén' : it.logo ? 'Đã xoá logo' : missed ? 'Không thấy logo quanh điểm vừa bấm' : 'Không thấy logo, chỉ nén ảnh';
+    st.textContent = !on ? 'Giữ nguyên ảnh, chỉ nén' : it.logo ? 'Đã xoá logo' : missed ? 'Không thấy logo quanh điểm vừa bấm' : 'Không thấy logo';
     var from = done ? it.work : it.orig, pv = $('.pic canvas', it.el), k = Math.min(1, 900 / Math.max(from.width, from.height));
     pv.width = Math.round(from.width * k); pv.height = Math.round(from.height * k); pv.getContext('2d').drawImage(from, 0, 0, pv.width, pv.height);
+    var t = $('.thumb', it.el), m = Math.min(from.width, from.height); t.width = t.height = 144;
+    t.getContext('2d').imageSmoothingQuality = 'high'; t.getContext('2d').drawImage(from, (from.width - m) / 2, (from.height - m) / 2, m, m, 0, 0, 144, 144);
     var z = $('.zoom', it.el); z.hidden = !done;
     if (done) { var cs = z.querySelectorAll('canvas'); crop(cs[0], it.orig, it.logo); crop(cs[1], it.work, it.logo); }
     $('.a-pick', it.el).hidden = !on;
@@ -78,13 +84,15 @@
     return new Promise(function (r) { c.toBlob(r, type, opt.q.value / 100); }).then(function (b) {
       if (!b) throw new Error('encode');
       it.marked = isAI(it);
+      it.kept = !it.marked && b.type === it.src.type && c.width === it.orig.width && c.height === it.orig.height && b.size >= it.src.size;
+      if (it.kept) return it.src; /* file gốc đã nhẹ hơn thì dùng luôn file gốc */
       return it.marked ? A.markAI(b, c.width, c.height) : b;
     }).then(function (b) {
       it.blob = b; it.w = c.width; it.h = c.height; it.ext = EXT[b.type] || 'png';
       var d = Math.round((1 - b.size / it.src.size) * 100);
-      $('.size', it.el).textContent = kb(it.src.size) + ' → ' + kb(b.size) + (d > 0 ? ' (nhẹ hơn ' + d + '%)' : d < 0 ? ' (nặng hơn ' + -d + '%)' : '') + ' · ' + it.w + ' × ' + it.h + ' px' + (b.type !== type ? ' · Trình duyệt này không xuất được WebP nên dùng PNG' : '');
+      $('.size', it.el).textContent = (it.kept ? 'File gốc đã nhẹ, giữ nguyên ' : kb(it.src.size) + ' → ') + kb(b.size) + (it.kept ? '' : d > 0 ? ' (−' + d + '%)' : d < 0 ? ' (+' + -d + '%)' : '') + ' · ' + it.w + ' × ' + it.h + ' px' + (b.type !== type ? ' · Trình duyệt này không xuất được WebP nên dùng PNG' : '');
       $('.ai', it.el).hidden = !it.marked;
-      $('.ext', it.el).textContent = '.' + it.ext;
+      $('.ext', it.el).textContent = '.' + it.ext; label(it);
       $('.a-dl', it.el).disabled = false;
     });
   }
@@ -92,6 +100,7 @@
   function total() {
     var ok = items.filter(function (i) { return i.blob; });
     side.hidden = !items.length;
+    $('.tool').classList.toggle('has', !!items.length); $('.drop b').textContent = items.length ? '+ Thêm ảnh' : 'Chọn ảnh hoặc kéo thả vào đây';
     if (!items.length) return;
     var a = 0, b = 0, l = 0; ok.forEach(function (i) { a += i.src.size; b += i.blob.size; if (opt.logo.checked && i.logo) l++; });
     say.textContent = ok.length < items.length ? 'Đang xử lý ' + (ok.length + 1) + '/' + items.length + ' ảnh…' : ok.length + ' ảnh, ' + kb(a) + ' → ' + kb(b) + (l ? ', đã xoá logo ở ' + l + ' ảnh' : '');
@@ -112,7 +121,8 @@
       var id = 'r' + Math.random().toString(36).slice(2, 8);
       it.nameIn.id = id + 'n'; $('.l-name', el).htmlFor = id + 'n'; it.alt.id = id + 'a'; $('.l-alt', el).htmlFor = id + 'a';
       items.push(it); autoName(it); rows.appendChild(el);
-      it.nameIn.addEventListener('change', function () { var v = A.slug(it.nameIn.value); it.name = ''; it.name = unique(v, it); it.nameIn.value = it.name; });
+      it.nameIn.addEventListener('change', function () { var v = A.slug(it.nameIn.value); it.name = ''; it.name = unique(v, it); it.nameIn.value = it.name; label(it); });
+      $('.a-more', el).addEventListener('click', function () { open($('.more', el).hidden ? it : null); });
       $('.a-dl', el).addEventListener('click', function () { save(it.blob, fullName(it)); });
       $('.a-tag', el).addEventListener('click', function (e) { if (it.blob) copy(tag(it), e.target); });
       $('.a-rm', el).addEventListener('click', function () { remove(it); });
@@ -127,6 +137,7 @@
         return decode(f).then(function (c) { it.orig = c; if (opt.logo.checked) findLogo(it); show(it); return encode(it); });
       }, it);
     });
+    open(items.length === 1 ? items[0] : null);
     total();
   }
 
