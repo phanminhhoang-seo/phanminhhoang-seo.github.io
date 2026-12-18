@@ -67,6 +67,8 @@ li { margin-bottom: .35em; }
   display: block; padding: 8px 12px; border-radius: 8px;
   color: var(--ink); text-decoration: none; font-weight: 500; font-size: .95rem;
 }
+.nav-list a { white-space: nowrap; }
+@media (min-width: 861px) and (max-width: 930px) { .nav-list a { padding-inline: 8px; } }
 .nav-list a:hover, .nav-list a[aria-current="page"] { background: #e8edf5; }
 .nav-list .lang { border: 1px solid var(--rule); margin-left: 6px; }
 .menu-btn {

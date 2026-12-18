@@ -19,6 +19,7 @@
 - [Khoá học GEO](https://phanminhhoang-seo.github.io/dich-vu/khoa-hoc-geo/): Khoá học GEO 1 kèm 1, 9 buổi online, học trên chính website của bạn: cách AI chọn nguồn, bot AI, nội dung dễ trích dẫn, đo lường GEO. Học phí 15.000.000đ. Có case study khoá học xuất hiện trên ChatGPT, Gemini, Perplexity khi hỏi “khoá học geo”.
 
 ## Công cụ
+- [Tất cả công cụ miễn phí](https://phanminhhoang-seo.github.io/cong-cu/): danh sách công cụ xử lý ảnh và video chạy trên trình duyệt. Bản tiếng Anh: https://phanminhhoang-seo.github.io/en/tools/
 - [Xoá logo Gemini và nén ảnh WebP hàng loạt](https://phanminhhoang-seo.github.io/cong-cu/xu-ly-anh-ai/): Xoá logo Gemini trên ảnh AI, nén sang WebP, đặt tên file không dấu và lấy thẻ img có sẵn kích thước, ngay trên trình duyệt.
 - [Gemini watermark remover and bulk WebP compressor](https://phanminhhoang-seo.github.io/en/tools/ai-image-prep/): Remove the Gemini logo from AI images, compress to WebP, name files and copy an img tag with dimensions, in the browser.
 - [图片批量压缩为 WebP 并重命名](https://phanminhhoang-seo.github.io/zh/tools/ai-image-prep/): 在浏览器中批量压缩图片、规范文件名、生成带尺寸的 img 标签，并为 AI 图片写入 IPTC 标记。
