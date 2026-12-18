@@ -75,3 +75,5 @@
 .bar-a .a-more{flex:1}
 @media (max-width:759px){.side .btn{flex:1 1 auto;text-align:center;justify-content:center;padding-left:14px;padding-right:14px}}
 @media (min-width:760px){.bar-a .a-more{flex:none}}
+.vid{max-width:860px}
+.vid video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#e9edf2;border:1px solid var(--rule);border-radius:14px}

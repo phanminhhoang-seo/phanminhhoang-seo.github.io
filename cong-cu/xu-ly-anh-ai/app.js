@@ -1,23 +1,77 @@
 (function () {
   'use strict';
+  var EN = document.documentElement.lang === 'en', LOC = EN ? 'en-US' : 'vi-VN';
+  var T = EN ? {
+    fig: "AI-generated image",
+    base: "image",
+    less: "Close",
+    more: "Details",
+    keep: "Image unchanged, compressed only",
+    done: "Logo removed",
+    miss: "No logo found near that point",
+    none: "No logo found",
+    again: "Point to the logo again",
+    pick: "Point to the logo",
+    orig: "Original already small, kept as is: ",
+    nowebp: " · This browser can’t export WebP, so PNG was used",
+    add: "+ Add images",
+    drop: "Choose images or drop them here",
+    busy: "Processing ",
+    copied: "Copied",
+    blocked: "Browser blocked copying",
+    tap: "Click the centre of the logo",
+    fail: "Couldn’t open “",
+    big1: "One side is longer than ",
+    type: "Please use a PNG, JPG or WebP image. ",
+    smp: "sample-sunset.png",
+    zip: "processed-images",
+    dots: " images…",
+    n: function (n) { return n + (n === 1 ? ' image' : ' images'); }, l: function (n) { return ', logo removed from ' + (n === 1 ? '1 image' : n + ' images'); }
+  } : {
+    fig: "Ảnh tạo bằng AI",
+    base: "anh",
+    less: "Thu gọn",
+    more: "Chi tiết",
+    keep: "Giữ nguyên ảnh, chỉ nén",
+    done: "Đã xoá logo",
+    miss: "Không thấy logo quanh điểm vừa bấm",
+    none: "Không thấy logo",
+    again: "Chỉ lại chỗ logo",
+    pick: "Tự chỉ chỗ logo",
+    orig: "File gốc đã nhẹ, giữ nguyên ",
+    nowebp: " · Trình duyệt này không xuất được WebP nên dùng PNG",
+    add: "+ Thêm ảnh",
+    drop: "Chọn ảnh hoặc kéo thả vào đây",
+    busy: "Đang xử lý ",
+    copied: "Đã sao chép",
+    blocked: "Trình duyệt chặn sao chép",
+    tap: "Bấm vào giữa logo trên ảnh",
+    fail: "Không mở được “",
+    big1: "Ảnh có cạnh dài hơn ",
+    type: "Hãy dùng ảnh PNG, JPG hoặc WebP. ",
+    smp: "anh-mau-hoang-hon.png",
+    zip: "anh-da-xu-ly",
+    dots: " ảnh…",
+    n: function (n) { return n + ' ảnh'; }, l: function (n) { return ', đã xoá logo ở ' + n + ' ảnh'; }
+  };
   var A = window.AnhAI, $ = function (s, r) { return (r || document).querySelector(s); };
   var file = $('#t-file'), drop = $('.drop'), rows = $('.rows'), tpl = $('#t-row'), side = $('.side'), say = $('#t-sum'), err = $('#t-err');
   var opt = { logo: $('#o-logo'), ai: $('#o-ai'), name: $('#o-name'), type: $('#o-type'), max: $('#o-max'), q: $('#o-q') };
   var items = [], MAX_SIDE = 8192, queue = Promise.resolve();
   var EXT = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
 
-  function kb(n) { return n < 1024 * 1000 ? Math.max(1, Math.round(n / 1024)).toLocaleString('vi-VN') + ' KB' : (n / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' MB'; }
+  function kb(n) { return n < 1024 * 1000 ? Math.max(1, Math.round(n / 1024)).toLocaleString(LOC) + ' KB' : (n / 1048576).toLocaleString(LOC, { maximumFractionDigits: 2 }) + ' MB'; }
   function ctxOf(c) { return c.getContext('2d', { willReadFrequently: true }); }
   function breathe() { return new Promise(function (r) { setTimeout(r, 20); }); }
   function fullName(it) { return it.name + '.' + it.ext; }
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
   function isAI(it) { return opt.ai.checked || !!it.logo; } /* có logo Gemini thì chắc chắn là ảnh AI */
-  function tag(it) { var t = img(it); return it.marked ? '<figure>\n  ' + t + '\n  <figcaption>Ảnh tạo bằng AI</figcaption>\n</figure>' : t; }
+  function tag(it) { var t = img(it); return it.marked ? '<figure>\n  ' + t + '\n  <figcaption>' + T.fig + '</figcaption>\n</figure>' : t; }
   function img(it) { return '<img src="/images/' + fullName(it) + '" width="' + it.w + '" height="' + it.h + '" alt="' + esc(it.alt.value.trim()) + '" loading="lazy" decoding="async">'; }
 
   function unique(base, me) {
-    var n = base || 'anh', k = 2;
-    while (items.some(function (o) { return o !== me && o.name === n; })) n = (base || 'anh') + '-' + k++;
+    var n = base || T.base, k = 2;
+    while (items.some(function (o) { return o !== me && o.name === n; })) n = (base || T.base) + '-' + k++;
     return n;
   }
   function autoName(it) {
@@ -26,7 +80,7 @@
   }
   function label(it) { $('.fname', it.el).textContent = fullName(it); }
   function open(it) { /* mỗi lúc chỉ mở một ảnh */
-    items.forEach(function (o) { var on = o === it; $('.more', o.el).hidden = !on; $('.a-more', o.el).textContent = on ? 'Thu gọn' : 'Chi tiết'; $('.a-more', o.el).setAttribute('aria-expanded', on); });
+    items.forEach(function (o) { var on = o === it; $('.more', o.el).hidden = !on; $('.a-more', o.el).textContent = on ? T.less : T.more; $('.a-more', o.el).setAttribute('aria-expanded', on); });
   }
 
   function decode(f) {
@@ -68,7 +122,7 @@
   function show(it, missed) {
     var on = opt.logo.checked, st = $('.stat', it.el), done = on && it.logo;
     st.className = 'stat' + (done ? ' ok' : '');
-    st.textContent = !on ? 'Giữ nguyên ảnh, chỉ nén' : it.logo ? 'Đã xoá logo' : missed ? 'Không thấy logo quanh điểm vừa bấm' : 'Không thấy logo';
+    st.textContent = !on ? T.keep : it.logo ? T.done : missed ? T.miss : T.none;
     var from = done ? it.work : it.orig, pv = $('.pic canvas', it.el), k = Math.min(1, 900 / Math.max(from.width, from.height));
     pv.width = Math.round(from.width * k); pv.height = Math.round(from.height * k); pv.getContext('2d').drawImage(from, 0, 0, pv.width, pv.height);
     var t = $('.thumb', it.el), m = Math.min(from.width, from.height); t.width = t.height = 144;
@@ -76,7 +130,7 @@
     var z = $('.zoom', it.el); z.hidden = !done;
     if (done) { var cs = z.querySelectorAll('canvas'); crop(cs[0], it.orig, it.logo); crop(cs[1], it.work, it.logo); }
     $('.a-pick', it.el).hidden = !on;
-    $('.a-pick', it.el).textContent = it.logo ? 'Chỉ lại chỗ logo' : 'Tự chỉ chỗ logo';
+    $('.a-pick', it.el).textContent = it.logo ? T.again : T.pick;
   }
 
   function encode(it) {
@@ -90,7 +144,7 @@
     }).then(function (b) {
       it.blob = b; it.w = c.width; it.h = c.height; it.ext = EXT[b.type] || 'png';
       var d = Math.round((1 - b.size / it.src.size) * 100);
-      $('.size', it.el).textContent = (it.kept ? 'File gốc đã nhẹ, giữ nguyên ' : kb(it.src.size) + ' → ') + kb(b.size) + (it.kept ? '' : d > 0 ? ' (−' + d + '%)' : d < 0 ? ' (+' + -d + '%)' : '') + ' · ' + it.w + ' × ' + it.h + ' px' + (b.type !== type ? ' · Trình duyệt này không xuất được WebP nên dùng PNG' : '');
+      $('.size', it.el).textContent = (it.kept ? T.orig : kb(it.src.size) + ' → ') + kb(b.size) + (it.kept ? '' : d > 0 ? ' (−' + d + '%)' : d < 0 ? ' (+' + -d + '%)' : '') + ' · ' + it.w + ' × ' + it.h + ' px' + (b.type !== type ? T.nowebp : '');
       $('.ai', it.el).hidden = !it.marked;
       $('.ext', it.el).textContent = '.' + it.ext; label(it);
       $('.a-dl', it.el).disabled = false;
@@ -100,17 +154,17 @@
   function total() {
     var ok = items.filter(function (i) { return i.blob; });
     side.hidden = !items.length;
-    $('.tool').classList.toggle('has', !!items.length); $('.drop b').textContent = items.length ? '+ Thêm ảnh' : 'Chọn ảnh hoặc kéo thả vào đây';
+    $('.tool').classList.toggle('has', !!items.length); $('.drop b').textContent = items.length ? T.add : T.drop;
     if (!items.length) return;
     var a = 0, b = 0, l = 0; ok.forEach(function (i) { a += i.src.size; b += i.blob.size; if (opt.logo.checked && i.logo) l++; });
-    say.textContent = ok.length < items.length ? 'Đang xử lý ' + (ok.length + 1) + '/' + items.length + ' ảnh…' : ok.length + ' ảnh, ' + kb(a) + ' → ' + kb(b) + (l ? ', đã xoá logo ở ' + l + ' ảnh' : '');
+    say.textContent = ok.length < items.length ? T.busy + (ok.length + 1) + '/' + items.length + T.dots : T.n(ok.length) + ', ' + kb(a) + ' → ' + kb(b) + (l ? T.l(l) : '');
     $('#b-zip').disabled = $('#b-tags').disabled = ok.length < items.length;
   }
 
   function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); }
   function copy(text, btn) {
     var old = btn.dataset.t || (btn.dataset.t = btn.textContent);
-    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { btn.textContent = 'Đã sao chép'; }, function () { window.getSelection().removeAllRanges(); btn.textContent = 'Trình duyệt chặn sao chép'; }).then(function () { setTimeout(function () { btn.textContent = old; }, 1600); });
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { btn.textContent = T.copied; }, function () { window.getSelection().removeAllRanges(); btn.textContent = T.blocked; }).then(function () { setTimeout(function () { btn.textContent = old; }, 1600); });
   }
   function remove(it) { items = items.filter(function (o) { return o !== it; }); it.gone = true; it.el.remove(); total(); }
 
@@ -127,7 +181,7 @@
       $('.a-tag', el).addEventListener('click', function (e) { if (it.blob) copy(tag(it), e.target); });
       $('.a-rm', el).addEventListener('click', function () { remove(it); });
       var pic = $('.pic', el);
-      $('.a-pick', el).addEventListener('click', function () { if (!it.orig) return; pic.classList.add('pick'); $('.stat', el).textContent = 'Bấm vào giữa logo trên ảnh'; pic.scrollIntoView({ block: 'nearest' }); });
+      $('.a-pick', el).addEventListener('click', function () { if (!it.orig) return; pic.classList.add('pick'); $('.stat', el).textContent = T.tap; pic.scrollIntoView({ block: 'nearest' }); });
       pic.addEventListener('click', function (e) {
         if (!pic.classList.contains('pick')) return; pic.classList.remove('pick');
         var c = $('canvas', pic), b = c.getBoundingClientRect(), k = Math.min(b.width / c.width, b.height / c.height), x = (e.clientX - b.left - (b.width - c.width * k) / 2) / (c.width * k), y = (e.clientY - b.top - (b.height - c.height * k) / 2) / (c.height * k);
@@ -143,7 +197,7 @@
 
   function run(job, it) {
     queue = queue.then(breathe).then(function () { return it.gone ? null : job(); }).catch(function (e) {
-      remove(it); err.textContent += 'Không mở được “' + it.src.name + '”. ' + (e.message === 'size' ? 'Ảnh có cạnh dài hơn ' + MAX_SIDE + ' px. ' : 'Hãy dùng ảnh PNG, JPG hoặc WebP. ');
+      remove(it); err.textContent += T.fail + it.src.name + '”. ' + (e.message === 'size' ? T.big1 + MAX_SIDE + ' px. ' : T.type);
     }).then(total);
   }
   function redo(withShow) {
@@ -162,7 +216,14 @@
     });
     var d = x.getImageData(0, 0, W, H), s = 11; for (i = 0; i < d.data.length; i += 4) { s = s * 16807 % 2147483647; k = (s % 9) - 4; d.data[i] += k; d.data[i + 1] += k; d.data[i + 2] += k; } x.putImageData(d, 0, 0);
     A.stamp(x, { x: W - 64 - 96, y: H - 64 - 96, s: 96, g: .6 });
-    c.toBlob(function (b) { add([new File([b], 'anh-mau-hoang-hon.png', { type: 'image/png' })]); }, 'image/png');
+    c.toBlob(function (b) { add([new File([b], T.smp, { type: 'image/png' })]); }, 'image/png');
+  }
+
+  /* Video: ảnh bìa chỉ tải khi sắp cuộn tới, file video chỉ tải khi bấm phát */
+  var vid = $('.vid video');
+  if (vid) {
+    if (!window.IntersectionObserver) vid.poster = vid.dataset.poster;
+    else new IntersectionObserver(function (e, o) { if (e.some(function (i) { return i.isIntersecting; })) { vid.poster = vid.dataset.poster; o.disconnect(); } }, { rootMargin: '150px' }).observe(vid);
   }
 
   A.loadMask().then(function () {
@@ -181,7 +242,7 @@
     opt.q.addEventListener('change', function () { redo(); });
     opt.name.addEventListener('change', function () { items.forEach(function (i) { i.name = ''; }); items.forEach(autoName); });
     $('#b-zip').addEventListener('click', function () {
-      Promise.all(items.map(function (i) { return i.blob.arrayBuffer().then(function (b) { return { name: fullName(i), bytes: new Uint8Array(b) }; }); })).then(function (f) { save(A.zip(f), (A.slug(opt.name.value) || 'anh-da-xu-ly') + '.zip'); });
+      Promise.all(items.map(function (i) { return i.blob.arrayBuffer().then(function (b) { return { name: fullName(i), bytes: new Uint8Array(b) }; }); })).then(function (f) { save(A.zip(f), (A.slug(opt.name.value) || T.zip) + '.zip'); });
     });
     $('#b-tags').addEventListener('click', function (e) { copy(items.map(tag).join('\n'), e.target); });
   });
