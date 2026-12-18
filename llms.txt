@@ -31,6 +31,7 @@
 - [Горизонтальное видео в вертикальное и наоборот](https://phanminhhoang-seo.github.io/ru/tools/video-aspect-ratio-converter/): Переведите горизонтальное видео в вертикальное для TikTok, Reels и Shorts или наоборот, а также в квадрат и 4:5. Звук сохраняется, видео не загружается на сервер.
 
 ## Bài viết
+- [Cách xoá logo Gemini khi tạo video: tắt trong cài đặt và gắn nhãn AI đúng luật](https://phanminhhoang-seo.github.io/blog/xoa-logo-gemini-video/): Gemini có sẵn cài đặt Media Watermark để tạo video không logo. Cách bật từng bước, vì sao ở Việt Nam cần gói AI Ultra, và khi nào luật buộc bạn gắn nhãn AI.
 - [ChatGPT Skydive là gì? Cách đăng ký dùng thử và những điểm nổi bật](https://phanminhhoang-seo.github.io/blog/chatgpt-skydive/): Skydive cho ChatGPT nhìn màn hình và điều khiển máy Mac theo lời nói. Gói nào dùng được, giá bao nhiêu, cách bật từng bước, điểm mạnh và điểm cần dè chừng.
 - [AI bot có đọc được JavaScript không? SSR, CSR và cách kiểm tra trong 5 phút](https://phanminhhoang-seo.github.io/blog/ai-bot-doc-javascript/): Phần lớn bot AI như GPTBot, ClaudeBot, PerplexityBot không chạy JavaScript. Xem ảnh chụp trang CSR và SSR, cùng 4 bước tự kiểm tra website của bạn.
 - [Search Console có lượt nhấp và CTR từ AI Overviews, AI Mode: đọc số liệu thế nào](https://phanminhhoang-seo.github.io/blog/search-console-click-ctr-ai/): Từ 1/12/2026, báo cáo AI tạo sinh trong Search Console có lượt nhấp và CTR. Google đếm thế nào, số liệu thật sau 28 ngày và những gì vẫn chưa có.
