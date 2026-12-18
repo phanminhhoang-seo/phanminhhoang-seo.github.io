@@ -112,7 +112,7 @@ const PMH_CHAT = true;
   const status = form.querySelector('.lf-status');
   const submit = form.querySelector('button[type="submit"]');
   const loadedAt = Date.now();
-  const isEn = document.documentElement.lang === 'en';
+  const isEn = document.documentElement.lang !== 'vi';
   const CONSENT_VER = '2026-12-07';
   const consentP = document.createElement('p');
   consentP.className = 'lf-consent';
@@ -178,7 +178,7 @@ const PMH_CHAT = true;
 (() => {
   'use strict';
   if (!PMH_ENDPOINT || !PMH_CHAT) return;
-  const en = document.documentElement.lang === 'en';
+  const en = document.documentElement.lang !== 'vi';
   const T = en ? {
     open: 'Ask the AI assistant', title: 'AI assistant', sub: 'Questions about SEO, GEO and courses',
     close: 'Close chat', placeholder: 'Type your question…', send: 'Send',
@@ -325,7 +325,7 @@ const PMH_CHAT = true;
 (() => {
   'use strict';
   const KEY = 'pmh-cookie';
-  const en = document.documentElement.lang === 'en';
+  const en = document.documentElement.lang !== 'vi';
   const T = en ? {
     text: 'This site uses cookies from Google Analytics to measure visits. They are only turned on if you accept.',
     ok: 'Accept', no: 'Decline', more: 'Privacy Policy', set: 'Cookie settings',
@@ -335,6 +335,8 @@ const PMH_CHAT = true;
     ok: 'Chấp nhận', no: 'Từ chối', more: 'Chính sách quyền riêng tư', set: 'Cài đặt cookie',
     href: '/chinh-sach-quyen-rieng-tu/',
   };
+  const X = { zh: { text: '本网站使用 Google Analytics 的 Cookie 统计访问量，只有在您接受后才会启用。', ok: '接受', no: '拒绝', more: '隐私政策（英文）', set: 'Cookie 设置' }, ru: { text: 'Сайт использует cookie Google Analytics для подсчёта посещений. Они включаются, только если вы согласитесь.', ok: 'Принять', no: 'Отклонить', more: 'Политика конфиденциальности (на английском)', set: 'Настройки cookie' } }[document.documentElement.lang.slice(0, 2)];
+  if (X) Object.assign(T, X);
   const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   const put = (v) => { try { localStorage.setItem(KEY, v); } catch (e) { } };
   const apply = (v) => {

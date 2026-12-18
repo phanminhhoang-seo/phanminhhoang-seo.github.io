@@ -21,6 +21,8 @@
 ## Công cụ
 - [Xoá logo Gemini và nén ảnh WebP hàng loạt](https://phanminhhoang-seo.github.io/cong-cu/xu-ly-anh-ai/): Xoá logo Gemini trên ảnh AI, nén sang WebP, đặt tên file không dấu và lấy thẻ img có sẵn kích thước, ngay trên trình duyệt.
 - [Gemini watermark remover and bulk WebP compressor](https://phanminhhoang-seo.github.io/en/tools/ai-image-prep/): Remove the Gemini logo from AI images, compress to WebP, name files and copy an img tag with dimensions, in the browser.
+- [图片批量压缩为 WebP 并重命名](https://phanminhhoang-seo.github.io/zh/tools/ai-image-prep/): 在浏览器中批量压缩图片、规范文件名、生成带尺寸的 img 标签，并为 AI 图片写入 IPTC 标记。
+- [Удаление логотипа Gemini и сжатие изображений в WebP](https://phanminhhoang-seo.github.io/ru/tools/ai-image-prep/): удаляет логотип Gemini, сжимает изображения в WebP, задаёт имена файлов и выдаёт тег img с размерами, прямо в браузере.
 
 ## Bài viết
 - [ChatGPT Skydive là gì? Cách đăng ký dùng thử và những điểm nổi bật](https://phanminhhoang-seo.github.io/blog/chatgpt-skydive/): Skydive cho ChatGPT nhìn màn hình và điều khiển máy Mac theo lời nói. Gói nào dùng được, giá bao nhiêu, cách bật từng bước, điểm mạnh và điểm cần dè chừng.

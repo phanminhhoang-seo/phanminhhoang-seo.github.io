@@ -1,62 +1,121 @@
 (function () {
   'use strict';
-  var EN = document.documentElement.lang === 'en', LOC = EN ? 'en-US' : 'vi-VN';
-  var T = EN ? {
-    fig: "AI-generated image",
-    base: "image",
-    less: "Close",
-    more: "Details",
-    keep: "Image unchanged, compressed only",
-    done: "Logo removed",
-    miss: "No logo found near that point",
-    none: "No logo found",
-    again: "Point to the logo again",
-    pick: "Point to the logo",
-    orig: "Original already small, kept as is: ",
-    nowebp: " · This browser can’t export WebP, so PNG was used",
-    add: "+ Add images",
-    drop: "Choose images or drop them here",
-    busy: "Processing ",
-    copied: "Copied",
-    blocked: "Browser blocked copying",
-    tap: "Click the centre of the logo",
-    fail: "Couldn’t open “",
-    big1: "One side is longer than ",
-    type: "Please use a PNG, JPG or WebP image. ",
-    smp: "sample-sunset.png",
-    zip: "processed-images",
-    dots: " images…",
-    n: function (n) { return n + (n === 1 ? ' image' : ' images'); }, l: function (n) { return ', logo removed from ' + (n === 1 ? '1 image' : n + ' images'); }
-  } : {
-    fig: "Ảnh tạo bằng AI",
-    base: "anh",
-    less: "Thu gọn",
-    more: "Chi tiết",
-    keep: "Giữ nguyên ảnh, chỉ nén",
-    done: "Đã xoá logo",
-    miss: "Không thấy logo quanh điểm vừa bấm",
-    none: "Không thấy logo",
-    again: "Chỉ lại chỗ logo",
-    pick: "Tự chỉ chỗ logo",
-    orig: "File gốc đã nhẹ, giữ nguyên ",
-    nowebp: " · Trình duyệt này không xuất được WebP nên dùng PNG",
-    add: "+ Thêm ảnh",
-    drop: "Chọn ảnh hoặc kéo thả vào đây",
-    busy: "Đang xử lý ",
-    copied: "Đã sao chép",
-    blocked: "Trình duyệt chặn sao chép",
-    tap: "Bấm vào giữa logo trên ảnh",
-    fail: "Không mở được “",
-    big1: "Ảnh có cạnh dài hơn ",
-    type: "Hãy dùng ảnh PNG, JPG hoặc WebP. ",
-    smp: "anh-mau-hoang-hon.png",
-    zip: "anh-da-xu-ly",
-    dots: " ảnh…",
-    n: function (n) { return n + ' ảnh'; }, l: function (n) { return ', đã xoá logo ở ' + n + ' ảnh'; }
-  };
+  var LANG = document.documentElement.lang.slice(0, 2), LOC = { en: 'en-US', zh: 'zh-CN', ru: 'ru-RU' }[LANG] || 'vi-VN';
+  var TEXT = {
+    vi: {
+      fig: "Ảnh tạo bằng AI",
+      base: "anh",
+      less: "Thu gọn",
+      more: "Chi tiết",
+      keep: "Giữ nguyên ảnh, chỉ nén",
+      done: "Đã xoá logo",
+      miss: "Không thấy logo quanh điểm vừa bấm",
+      none: "Không thấy logo",
+      again: "Chỉ lại chỗ logo",
+      pick: "Tự chỉ chỗ logo",
+      orig: "File gốc đã nhẹ, giữ nguyên ",
+      nowebp: " · Trình duyệt này không xuất được WebP nên dùng PNG",
+      add: "+ Thêm ảnh",
+      drop: "Chọn ảnh hoặc kéo thả vào đây",
+      busy: "Đang xử lý ",
+      copied: "Đã sao chép",
+      blocked: "Trình duyệt chặn sao chép",
+      tap: "Bấm vào giữa logo trên ảnh",
+      fail: "Không mở được “",
+      big1: "Ảnh có cạnh dài hơn ",
+      type: "Hãy dùng ảnh PNG, JPG hoặc WebP. ",
+      smp: "anh-mau-hoang-hon.png",
+      zip: "anh-da-xu-ly",
+      dots: " ảnh…",
+      n: function (n) { return n + ' ảnh'; }, l: function (n) { return ', đã xoá logo ở ' + n + ' ảnh'; }
+    },
+    en: {
+      fig: "AI-generated image",
+      base: "image",
+      less: "Close",
+      more: "Details",
+      keep: "Image unchanged, compressed only",
+      done: "Logo removed",
+      miss: "No logo found near that point",
+      none: "No logo found",
+      again: "Point to the logo again",
+      pick: "Point to the logo",
+      orig: "Original already small, kept as is: ",
+      nowebp: " · This browser can’t export WebP, so PNG was used",
+      add: "+ Add images",
+      drop: "Choose images or drop them here",
+      busy: "Processing ",
+      copied: "Copied",
+      blocked: "Browser blocked copying",
+      tap: "Click the centre of the logo",
+      fail: "Couldn’t open “",
+      big1: "One side is longer than ",
+      type: "Please use a PNG, JPG or WebP image. ",
+      smp: "sample-sunset.png",
+      zip: "processed-images",
+      dots: " images…",
+      n: function (n) { return n + (n === 1 ? ' image' : ' images'); }, l: function (n) { return ', logo removed from ' + (n === 1 ? '1 image' : n + ' images'); }
+    },
+    zh: {
+      fig: "AI 生成图片",
+      base: "image",
+      less: "收起",
+      more: "详情",
+      keep: "图片内容未改动，仅压缩",
+      done: "",
+      miss: "",
+      none: "",
+      again: "",
+      pick: "",
+      orig: "原文件已经很小，保持不变：",
+      nowebp: " · 此浏览器无法导出 WebP，已改用 PNG",
+      add: "+ 添加图片",
+      drop: "选择图片或拖放到这里",
+      busy: "正在处理 ",
+      copied: "已复制",
+      blocked: "浏览器禁止复制",
+      tap: "",
+      fail: "无法打开“",
+      big1: "图片有一边超过 ",
+      type: "请使用 PNG、JPG 或 WebP 图片。",
+      smp: "示例-日落.png",
+      zip: "已处理图片",
+      dots: " 张…",
+      seen: "检测到 Gemini 标识，已保留并标记为 AI 图片",
+      n: function (n) { return n + ' 张图片'; }, l: function () { return ''; }
+    },
+    ru: {
+      fig: "Изображение создано ИИ",
+      base: "image",
+      less: "Свернуть",
+      more: "Подробнее",
+      keep: "Изображение не изменено, только сжато",
+      done: "Логотип удалён",
+      miss: "Рядом с этой точкой логотип не найден",
+      none: "Логотип не найден",
+      again: "Указать логотип заново",
+      pick: "Указать логотип",
+      orig: "Исходный файл уже лёгкий, оставлен без изменений: ",
+      nowebp: " · Браузер не умеет сохранять WebP, использован PNG",
+      add: "+ Добавить изображения",
+      drop: "Выберите изображения или перетащите их сюда",
+      busy: "Обработка ",
+      copied: "Скопировано",
+      blocked: "Браузер запретил копирование",
+      tap: "Нажмите на центр логотипа",
+      fail: "Не удалось открыть «",
+      big1: "Одна из сторон больше ",
+      type: "Используйте PNG, JPG или WebP. ",
+      smp: "primer-zakat.png",
+      zip: "gotovye-izobrazheniya",
+      dots: "…",
+      n: function (n) { return 'Изображений: ' + n; }, l: function (n) { return ', логотип удалён: ' + n; }
+    }
+  }, T = TEXT[LANG] || TEXT.vi;
   var A = window.AnhAI, $ = function (s, r) { return (r || document).querySelector(s); };
   var file = $('#t-file'), drop = $('.drop'), rows = $('.rows'), tpl = $('#t-row'), side = $('.side'), say = $('#t-sum'), err = $('#t-err');
-  var opt = { logo: $('#o-logo'), ai: $('#o-ai'), name: $('#o-name'), type: $('#o-type'), max: $('#o-max'), q: $('#o-q') };
+  var LOGO = $('#o-logo'); /* trang không có ô này thì chỉ nhận ra logo để ghi dấu ảnh AI, không xoá */
+  var opt = { logo: LOGO || { checked: false, addEventListener: function () {} }, ai: $('#o-ai'), name: $('#o-name'), type: $('#o-type'), max: $('#o-max'), q: $('#o-q') };
   var items = [], MAX_SIDE = 8192, queue = Promise.resolve();
   var EXT = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
 
@@ -67,7 +126,7 @@
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
   function isAI(it) { return opt.ai.checked || !!it.logo; } /* có logo Gemini thì chắc chắn là ảnh AI */
   function tag(it) { var t = img(it); return it.marked ? '<figure>\n  ' + t + '\n  <figcaption>' + T.fig + '</figcaption>\n</figure>' : t; }
-  function img(it) { return '<img src="/images/' + fullName(it) + '" width="' + it.w + '" height="' + it.h + '" alt="' + esc(it.alt.value.trim()) + '" loading="lazy" decoding="async">'; }
+  function img(it) { return '<img src="/images/' + encodeURI(fullName(it)) + '" width="' + it.w + '" height="' + it.h + '" alt="' + esc(it.alt.value.trim()) + '" loading="lazy" decoding="async">'; }
 
   function unique(base, me) {
     var n = base || T.base, k = 2;
@@ -112,7 +171,7 @@
     var p = A.detect(ctxOf(it.orig), it.orig.width, it.orig.height, near);
     it.logo = p && p.found ? p : null;
     it.work = null;
-    if (it.logo) {
+    if (it.logo && LOGO) {
       var c = A.canvas(it.orig.width, it.orig.height), x = ctxOf(c); x.drawImage(it.orig, 0, 0);
       A.clean(x, it.logo, !/png/.test(it.src.type)); it.work = c;
     }
@@ -122,7 +181,7 @@
   function show(it, missed) {
     var on = opt.logo.checked, st = $('.stat', it.el), done = on && it.logo;
     st.className = 'stat' + (done ? ' ok' : '');
-    st.textContent = !on ? T.keep : it.logo ? T.done : missed ? T.miss : T.none;
+    st.textContent = !on ? (!LOGO && it.logo ? T.seen : T.keep) : it.logo ? T.done : missed ? T.miss : T.none;
     var from = done ? it.work : it.orig, pv = $('.pic canvas', it.el), k = Math.min(1, 900 / Math.max(from.width, from.height));
     pv.width = Math.round(from.width * k); pv.height = Math.round(from.height * k); pv.getContext('2d').drawImage(from, 0, 0, pv.width, pv.height);
     var t = $('.thumb', it.el), m = Math.min(from.width, from.height); t.width = t.height = 144;
@@ -188,7 +247,7 @@
         run(function () { findLogo(it, { x: x * it.orig.width, y: y * it.orig.height }); show(it, true); return encode(it); }, it);
       });
       run(function () {
-        return decode(f).then(function (c) { it.orig = c; if (opt.logo.checked) findLogo(it); show(it); return encode(it); });
+        return decode(f).then(function (c) { it.orig = c; if (opt.logo.checked || !LOGO) findLogo(it); show(it); return encode(it); });
       }, it);
     });
     open(items.length === 1 ? items[0] : null);
@@ -197,7 +256,7 @@
 
   function run(job, it) {
     queue = queue.then(breathe).then(function () { return it.gone ? null : job(); }).catch(function (e) {
-      remove(it); err.textContent += T.fail + it.src.name + '”. ' + (e.message === 'size' ? T.big1 + MAX_SIDE + ' px. ' : T.type);
+      remove(it); err.textContent += T.fail + it.src.name + (LANG === 'ru' ? '». ' : '”. ') + (e.message === 'size' ? T.big1 + MAX_SIDE + ' px. ' : T.type);
     }).then(total);
   }
   function redo(withShow) {
