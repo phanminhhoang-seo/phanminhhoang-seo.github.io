@@ -32,7 +32,7 @@ async function readPsd(f, target, onP) {
   if (comp > 1) throw new Error('mode');
   var bpp = depth / 8, rowB = W * bpp, cnt = null, cs = psb ? 4 : 2;
   if (comp) { cnt = await rd(p, ch * H * cs); p += ch * H * cs; }
-  var k = Math.max(1, Math.floor(Math.max(W, H) / target)), w = Math.ceil(W / k), hh = Math.ceil(H / k);
+  var k = target ? Math.max(1, Math.floor(Math.max(W, H) / target)) : 1, w = Math.ceil(W / k), hh = Math.ceil(H / k);
   var out = new Uint8ClampedArray(w * hh * 4).fill(255), cmyk = mode === 4 ? new Uint8ClampedArray(w * hh * 4) : null;
   var sum = new Float64Array(w), line = new Uint8Array(rowB), inRow = 0;
   for (var c = 0; c < n; c++) {
@@ -86,52 +86,101 @@ async function withIcc(r) {
   return createImageBitmap(png);
 }
 
+// File .ai lưu kèm PDF: mỗi artboard là một trang.
+var lib = null;
+async function readAi(f, target, onPage) {
+  if ((await f.slice(0, 1024).text()).indexOf('%PDF') < 0) throw new Error('ai');
+  var base = new URL('/cong-cu/chuyen-psd-sang-jpg/pdfjs/', location.href).href;
+  lib = lib || await import(base + 'pdf.min.mjs');
+  lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
+  var task = lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), wasmUrl: base + 'wasm/' }), d = await task.promise;
+  for (var i = 1; i <= d.numPages; i++) {
+    var pg = await d.getPage(i), v = pg.getViewport({ scale: 1 }); var big = Math.max(v.width, v.height); v = pg.getViewport({ scale: (target || Math.min(Math.max(big * 2, 3840), 8000)) / big });
+    var c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
+    await pg.render({ canvas: c, canvasContext: c.getContext('2d'), viewport: v, background: '#fff' }).promise;
+    await onPage(c, i, d.numPages);
+  }
+  await task.destroy();
+}
+
+// Gộp ảnh thành ZIP, không nén lại vì JPG, WebP đã nén.
+async function zip(items) {
+  var parts = [], cen = [], off = 0, enc = new TextEncoder();
+  for (var it of items) {
+    var d = new Uint8Array(await it.blob.arrayBuffer()), n = enc.encode(it.name), c = -1;
+    for (var i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8);
+    var h = new DataView(new ArrayBuffer(30)), e = new DataView(new ArrayBuffer(46));
+    h.setUint32(0, 0x504b0304); e.setUint32(0, 0x504b0102); e.setUint16(4, 20, true);
+    [[h, 4], [e, 6]].forEach(function (x) { var v = x[0], o = x[1]; v.setUint16(o, 20, true); v.setUint16(o + 8, 33, true); v.setUint32(o + 10, ~c >>> 0, true); v.setUint32(o + 14, d.length, true); v.setUint32(o + 18, d.length, true); v.setUint16(o + 22, n.length, true); });
+    e.setUint32(42, off, true); parts.push(h, n, d); cen.push(e, n); off += 30 + n.length + d.length;
+  }
+  var cs = cen.reduce(function (a, b) { return a + b.byteLength; }, 0), z = new DataView(new ArrayBuffer(22));
+  z.setUint32(0, 0x504b0506); z.setUint16(8, items.length, true); z.setUint16(10, items.length, true); z.setUint32(12, cs, true); z.setUint32(16, off, true);
+  return new Blob(parts.concat(cen, z), { type: 'application/zip' });
+}
+
 function slug(s) {
   return s.replace(/\.[^.]+$/, '').replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'anh';
 }
 function size(b) { return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' MB'; }
 function el(t, c, s) { var e = document.createElement(t); if (c) e.className = c; if (s) e.textContent = s; return e; }
+function keep() { return $('p-mode').value === 'goc'; }
 var MSG = {
-  not: 'Đây không phải file PSD/PSB. File .ai hãy dùng cách Google Drive bên dưới.',
-  mode: 'Kiểu màu hoặc kiểu nén của file này trình duyệt chưa đọc được. Hãy dùng cách Google Drive bên dưới.',
-  merged: 'File lưu không kèm ảnh gộp (tắt Maximize Compatibility). Hãy dùng cách Google Drive bên dưới để dựng lại từ layer.',
+  mem: 'Ảnh quá lớn so với bộ nhớ trình duyệt. Hãy chọn Nhẹ cho web, hoặc dùng bản Google Drive để giữ nguyên kích thước.',
+  not: 'Đây không phải file PSD/PSB. ',
+  ai: 'File .ai này không lưu kèm PDF. Hãy mở Illustrator, lưu lại và tick Create PDF Compatible File.',
+  mode: 'Kiểu màu hoặc kiểu nén của file này trình duyệt chưa đọc được. Hãy dùng bản Google Drive.',
+  merged: 'File lưu không kèm ảnh gộp (tắt Maximize Compatibility). Hãy dùng bản Google Drive để dựng lại từ layer.',
   cut: 'File bị thiếu dữ liệu, có thể do tải về chưa xong. Hãy tải lại file.'
 };
 
-async function one(f, names) {
-  var li = el('li'), bar = el('div', 'bar'), cv = el('canvas', 'thumb'), info = el('div', 'info');
-  var nm = el('p', 'fname', f.name), st = el('p', 'stat', 'Đang đọc…'), sz = el('p', 'size', size(f.size)), act = el('div', 'bar-a');
-  info.append(nm, st, sz); bar.append(cv, info, act); li.append(bar); rows.append(li);
+function row(f) {
+  var li = el('li'), bar = el('div', 'bar'), o = { cv: el('canvas', 'thumb'), nm: el('p', 'fname', f.name), st: el('p', 'stat', 'Đang đọc…'), sz: el('p', 'size', size(f.size)), act: el('div', 'bar-a') }, info = el('div', 'info');
+  info.append(o.nm, o.st, o.sz); bar.append(o.cv, info, o.act); li.append(bar); rows.append(li); return o;
+}
+async function save(o, f, c, title, note) {
+  var type = $('p-fmt').value, ql = keep() ? 1 : $('p-q').value / 100, blob = await new Promise(function (k) { c.toBlob(k, type, ql); });
+  if (blob && blob.type !== type) { blob = await new Promise(function (k) { c.toBlob(k, 'image/jpeg', ql); }); note += ' Trình duyệt này không xuất được WebP nên đổi sang JPG.'; }
+  if (!blob) throw new Error('mem');
+  var m = Math.min(112 / c.width, 112 / c.height); o.cv.width = Math.max(1, c.width * m); o.cv.height = Math.max(1, c.height * m); o.cv.style.objectFit = 'contain';
+  o.cv.getContext('2d').drawImage(c, 0, 0, o.cv.width, o.cv.height);
+  var name = title, i = 2; while (used.has(name)) name = title + '-' + i++; used.add(name);
+  name += blob.type === 'image/webp' ? '.webp' : '.jpg';
+  o.nm.textContent = name; o.st.className = 'stat ok'; o.st.textContent = 'Xong, ' + c.width + ' × ' + c.height + ' px.' + note;
+  o.sz.textContent = size(f.size) + ' → ' + size(blob.size);
+  var a = el('a', 'btn', 'Tải về'); a.href = URL.createObjectURL(blob); a.download = name; o.act.append(a); done.push({ name: name, blob: blob });
+}
+async function one(f) {
+  var o = row(f), T = keep() ? 0 : +$('p-size').value, base = slug(f.name);
   try {
-    var T = +$('p-size').value, r = await readPsd(f, T, function (p) { st.textContent = 'Đang đọc ' + Math.round(p * 100) + '%'; });
-    var src = null;
+    if (/\.ai$/i.test(f.name)) {
+      await readAi(f, T, async function (c, i, n) { if (i > 1) o = row(f); await save(o, f, c, n > 1 ? base + '-' + i : base, n > 1 ? ' Artboard ' + i + '/' + n + '.' : ''); });
+      return;
+    }
+    var r = await readPsd(f, T, function (p) { o.st.textContent = 'Đang đọc ' + Math.round(p * 100) + '%'; }), src = null;
     if (r.icc && r.rgb && window.CompressionStream) try { src = await withIcc(r); } catch (e) { src = null; }
+    if (r.w * r.h > 250000000) throw new Error('mem');
     if (!src) { src = document.createElement('canvas'); src.width = r.w; src.height = r.h; src.getContext('2d').putImageData(new ImageData(r.px, r.w, r.h), 0, 0); }
-    var s = Math.min(1, T / Math.max(r.W, r.H)), c = document.createElement('canvas');
+    var s = T ? Math.min(1, T / Math.max(r.W, r.H)) : 1, c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(r.W * s)); c.height = Math.max(1, Math.round(r.H * s));
     var g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
-    var type = $('p-fmt').value, blob = await new Promise(function (k) { c.toBlob(k, type, $('p-q').value / 100); });
-    var note = '';
-    if (blob && blob.type !== type) { blob = await new Promise(function (k) { c.toBlob(k, 'image/jpeg', $('p-q').value / 100); }); note = ' Trình duyệt này không xuất được WebP nên đổi sang JPG.'; }
-    if (!blob) throw new Error('mem');
-    if (r.cmyk) note += ' File hệ màu in CMYK: màu xem trước có thể lệch, cần đúng màu hãy dùng cách Google Drive.';
-    var m = Math.min(112 / c.width, 112 / c.height); cv.width = c.width * m; cv.height = c.height * m; cv.style.objectFit = 'contain';
-    cv.getContext('2d').drawImage(c, 0, 0, cv.width, cv.height);
-    var base = slug(f.name), name = base, i = 2; while (names.has(name)) name = base + '-' + i++; names.add(name);
-    name += blob.type === 'image/webp' ? '.webp' : '.jpg';
-    nm.textContent = name; st.className = 'stat ok'; st.textContent = 'Xong, ' + c.width + ' × ' + c.height + ' px.' + note;
-    sz.textContent = size(f.size) + ' → ' + size(blob.size);
-    var a = el('a', 'btn', 'Tải về'); a.href = URL.createObjectURL(blob); a.download = name; act.append(a);
-  } catch (e) { st.textContent = MSG[e.message] || 'Không chuyển được file này. Hãy dùng cách Google Drive bên dưới.'; }
+    await save(o, f, c, base, r.cmyk ? ' File hệ màu in CMYK: màu có thể lệch, cần đúng màu hãy dùng bản Google Drive.' : '');
+  } catch (e) { o.st.className = 'stat'; o.st.textContent = MSG[e.message] || 'Không chuyển được file này. Hãy dùng bản Google Drive.'; }
 }
-var used = new Set(), q = Promise.resolve();
+var used = new Set(), done = [], q = Promise.resolve();
 function add(list) {
   err.textContent = '';
-  Array.from(list).forEach(function (f) { q = q.then(function () { return one(f, used); }).then(function () { $('p-all').hidden = rows.querySelectorAll('a[download]').length < 2; }); });
+  Array.from(list).forEach(function (f) { q = q.then(function () { return one(f); }).then(function () { $('p-all').hidden = done.length < 2; $('p-all').textContent = 'Tải tất cả ' + done.length + ' ảnh (ZIP)'; }); });
 }
 file.disabled = false;
 file.addEventListener('change', function () { add(file.files); file.value = ''; });
 ['dragover', 'dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.toggle('over', t === 'dragover'); if (t === 'drop') add(e.dataTransfer.files); }); });
+function mode() { document.querySelectorAll('.p-web').forEach(function (e) { e.hidden = keep(); }); $('p-hint').hidden = !keep(); }
+$('p-mode').addEventListener('change', mode); mode();
 $('p-q').addEventListener('input', function () { $('p-qv').textContent = this.value; });
-$('p-all').addEventListener('click', async function () { for (var a of rows.querySelectorAll('a[download]')) { a.click(); await new Promise(function (r) { setTimeout(r, 400); }); } });
+$('p-all').addEventListener('click', async function () {
+  this.disabled = true;
+  try { var a = el('a'); a.href = URL.createObjectURL(await zip(done)); a.download = 'anh-web.zip'; a.click(); } catch (e) { err.textContent = 'Không gộp được ZIP vì quá nhiều ảnh. Hãy tải từng ảnh.'; }
+  this.disabled = false;
+});
 })();
