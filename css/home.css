@@ -1,0 +1,55 @@
+/* Opening graph */
+.kg { position: fixed; inset: 0; z-index: 2147482000; touch-action: none; cursor: pointer; }
+.kg canvas { display: block; width: 100%; height: 100%; }
+.kg button { position: absolute; right: 20px; bottom: 20px; min-height: 44px; padding: 0 18px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink); font: 500 .9rem var(--font); cursor: pointer; transition: opacity .25s; }
+.kg.out button { opacity: 0; pointer-events: none; }
+
+/* Career path (classes added by js/home.js; without JS the plain timeline stays) */
+.xj::before, .xj .job::before { display: none; }
+.xj { isolation: isolate; padding-top: 72px; }
+.xj-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; z-index: -1; pointer-events: none; }
+.xj-base { fill: none; stroke: var(--dot); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .1 10; }
+.xj-run { fill: none; stroke: url(#xj-grad); stroke-width: 5; stroke-linecap: round; }
+.xj-link { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .55; transition: stroke-dashoffset .55s ease-out; }
+.xj-link.on { stroke-dashoffset: 0; }
+.xj-stop { fill: var(--paper); stroke: #9aa5b3; stroke-width: 3; transition: fill .3s, stroke .3s, r .45s cubic-bezier(.3,1.8,.5,1); }
+.xj-stop.on { fill: var(--c); stroke: var(--surface); r: 11px; }
+.xj-me { position: absolute; left: 0; top: 0; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; border: 3px solid var(--surface); background: #dbe8fd 58% 100% / 155% no-repeat; box-shadow: 0 0 0 2px var(--clicks), 0 8px 20px -6px rgb(23 32 44 / .45); z-index: 2; pointer-events: none; will-change: transform; }
+.xj-me.home { animation: xj-home 2.4s ease-out infinite; }
+@keyframes xj-home { 0% { box-shadow: 0 0 0 2px var(--clicks), 0 0 0 2px rgb(26 115 232 / .45); } 70%, 100% { box-shadow: 0 0 0 2px var(--clicks), 0 0 0 24px rgb(26 115 232 / 0); } }
+
+.xj .job { grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr); gap: 0; padding: 0 0 88px; align-items: start; }
+.xj .job:last-of-type { padding-bottom: 24px; }
+.xj .job > .when { display: none; }
+.xj-card { grid-row: 1; transition: opacity .5s, transform .6s cubic-bezier(.2,.8,.2,1); }
+.xj-card .when { display: block; margin: 0 0 4px; padding: 0; font-size: 1rem; font-weight: 600; color: var(--c); }
+.xj-card h3 { font-size: 1.4rem; }
+.xj .job:nth-of-type(odd) .xj-card { grid-column: 3; }
+.xj .job:nth-of-type(even) .xj-card { grid-column: 1; }
+.xj .job:nth-of-type(odd) .xj-skills { grid-column: 1; }
+.xj .job:nth-of-type(even) .xj-skills { grid-column: 3; }
+.xj-skills { grid-row: 1; display: flex; flex-direction: column; gap: 22px; align-items: flex-start; padding: 4px 0 0; margin: 0; }
+.xj .job:nth-of-type(odd) .xj-skills { align-items: flex-end; }
+.xj-skills span { padding: 6px 14px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--c); font-size: .9rem; font-weight: 500; color: var(--ink); transition: opacity .35s, transform .5s cubic-bezier(.3,1.6,.5,1); }
+.xj .job:nth-of-type(odd) .xj-skills span:nth-child(even) { margin-right: 84px; }
+.xj .job:nth-of-type(even) .xj-skills span:nth-child(even) { margin-left: 84px; }
+.xj-anim .job:not(.on) .xj-card { opacity: .28; }
+.xj-anim .job:nth-of-type(odd):not(.on) .xj-card { transform: translateX(28px); }
+.xj-anim .job:nth-of-type(even):not(.on) .xj-card { transform: translateX(-28px); }
+.xj-anim .job:not(.on) .xj-skills span { opacity: 0; transform: scale(.5); }
+.xj-skills span:nth-child(2) { transition-delay: .1s; }
+.xj-skills span:nth-child(3) { transition-delay: .2s; }
+.xj-skills span:nth-child(4) { transition-delay: .3s; }
+
+@media (max-width: 800px) {
+  .xj { padding-top: 48px; }
+  .xj .job { display: block; padding: 0 0 56px 68px; }
+  .xj .job::before { display: none; }
+  .xj-card h3 { font-size: 1.2rem; }
+  .xj .job .xj-skills { flex-flow: row wrap; gap: 8px; padding-top: 14px; align-items: flex-start; }
+  .xj .job .xj-skills span { margin: 0 !important; padding: 4px 11px; font-size: .82rem; }
+  .xj-anim .job:not(.on) .xj-card { transform: translateX(18px) !important; }
+  .xj-link { display: none; }
+  .xj-me { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
+}
+@media print { .kg, .xj-me { display: none; } .xj-card, .xj-skills span { opacity: 1 !important; transform: none !important; } }

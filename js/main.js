@@ -369,11 +369,17 @@ const PMH_CHAT = true;
     if (e.shiftKey && document.activeElement === a) { e.preventDefault(); noBtn.focus(); }
     else if (!e.shiftKey && document.activeElement === noBtn) { e.preventDefault(); a.focus(); }
   });
-  const choose = (v) => { put(v); apply(v); hide(); };
-  okBtn.addEventListener('click', () => choose('granted'));
-  noBtn.addEventListener('click', () => choose('denied'));
+  const choose = (v, b) => {
+    const first = !get() || replay;
+    const q = b.getBoundingClientRect();
+    put(v); apply(v); hide();
+    if (first) dispatchEvent(new CustomEvent('pmh-consent', { detail: { x: q.left + q.width / 2, y: q.top + q.height / 2 } }));
+  };
+  const replay = new URLSearchParams(location.search).has('intro');
+  okBtn.addEventListener('click', () => choose('granted', okBtn));
+  noBtn.addEventListener('click', () => choose('denied', noBtn));
   const onPolicy = location.pathname.replace(/\/+$/, '/') === T.href;
-  if (!get() && !onPolicy) show();
+  if ((!get() || replay) && !onPolicy) show();
 
   const list = document.querySelector('.foot-links');
   if (list) {
