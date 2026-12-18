@@ -88,12 +88,16 @@ async function withIcc(r) {
 
 // File .ai lưu kèm PDF: mỗi artboard là một trang.
 var lib = null;
-async function readAi(f, target, onPage) {
-  if ((await f.slice(0, 1024).text()).indexOf('%PDF') < 0) throw new Error('ai');
+async function openPdf(f) {
+  if ((await f.slice(0, 1024).text()).indexOf('%PDF') < 0) throw new Error(/\.ai$/i.test(f.name) ? 'ai' : 'pdf');
   var base = new URL('/cong-cu/chuyen-psd-sang-jpg/pdfjs/', location.href).href;
   lib = lib || await import(base + 'pdf.min.mjs');
   lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
-  var task = lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), wasmUrl: base + 'wasm/' }), d = await task.promise;
+  var task = lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), wasmUrl: base + 'wasm/' });
+  await task.promise; return task;
+}
+async function readAi(f, target, onPage) {
+  var task = await openPdf(f), d = await task.promise;
   for (var i = 1; i <= d.numPages; i++) {
     var pg = await d.getPage(i), v = pg.getViewport({ scale: 1 }); var big = Math.max(v.width, v.height); v = pg.getViewport({ scale: (target || Math.min(Math.max(big * 2, 3840), 8000)) / big });
     var c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
@@ -101,6 +105,42 @@ async function readAi(f, target, onPage) {
     await onPage(c, i, d.numPages);
   }
   await task.destroy();
+}
+
+// Tách ảnh nhúng trong PDF ở đúng độ phân giải gốc, ảnh lặp lại chỉ lấy một lần.
+async function readPdfImgs(f, target, onImg, onP) {
+  var task = await openPdf(f), d = await task.promise, seen = new Set(), n = 0, O = lib.OPS;
+  for (var i = 1; i <= d.numPages; i++) {
+    onP(i, d.numPages);
+    var pg = await d.getPage(i), ops = await pg.getOperatorList(), here = new Set();
+    for (var j = 0; j < ops.fnArray.length; j++) {
+      var fn = ops.fnArray[j], a = ops.argsArray[j], im = null;
+      if (fn === O.paintInlineImageXObject) im = a[0];
+      else if ((fn === O.paintImageXObject || fn === O.paintImageXObjectRepeat) && !here.has(a[0])) {
+        here.add(a[0]);
+        im = await new Promise(function (k) { (a[0].startsWith('g_') ? pg.commonObjs : pg.objs).get(a[0], k); });
+      }
+      if (!im || Math.max(im.width, im.height) < 300) continue;
+      var c = document.createElement('canvas'), g; c.width = im.width; c.height = im.height; g = c.getContext('2d', { willReadFrequently: true });
+      if (im.bitmap) g.drawImage(im.bitmap, 0, 0);
+      else {
+        var px = new Uint8ClampedArray(im.width * im.height * 4).fill(255), s = im.data, x, y, t;
+        if (im.kind === 3) px.set(s.subarray(0, px.length));
+        else if (im.kind === 2) for (t = 0, x = 0; t < px.length; t += 4) { px[t] = s[x++]; px[t + 1] = s[x++]; px[t + 2] = s[x++]; }
+        else for (var rb = (im.width + 7) >> 3, yy = 0; yy < im.height; yy++) for (x = 0; x < im.width; x++) { y = s[yy * rb + (x >> 3)] >> (7 - (x & 7)) & 1 ? 255 : 0; t = (yy * im.width + x) * 4; px[t] = px[t + 1] = px[t + 2] = y; }
+        g.putImageData(new ImageData(px, im.width, im.height), 0, 0);
+      }
+      var th = document.createElement('canvas'); th.width = th.height = 24; var tg = th.getContext('2d'); tg.drawImage(c, 0, 0, 24, 24);
+      var key = im.width + 'x' + im.height + ':' + tg.getImageData(0, 0, 24, 24).data.join();
+      if (seen.has(key)) continue; seen.add(key);
+      var big = Math.max(c.width, c.height);
+      if (target && big > target) { var r = document.createElement('canvas'); r.width = Math.round(c.width * target / big); r.height = Math.round(c.height * target / big); g = r.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, r.width, r.height); c = r; }
+      await onImg(c, ++n, i, big);
+    }
+    pg.cleanup();
+  }
+  await task.destroy();
+  if (!n) throw new Error('noimg');
 }
 
 // Gộp ảnh thành ZIP, không nén lại vì JPG, WebP đã nén.
@@ -124,11 +164,14 @@ function slug(s) {
 }
 function size(b) { return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' MB'; }
 function el(t, c, s) { var e = document.createElement(t); if (c) e.className = c; if (s) e.textContent = s; return e; }
+function type0() { return $('p-fmt').value; }
 function keep() { return $('p-mode').value === 'goc'; }
 var MSG = {
   mem: 'Ảnh quá lớn so với bộ nhớ trình duyệt. Hãy chọn Nhẹ cho web, hoặc dùng bản Google Drive để giữ nguyên kích thước.',
   not: 'Đây không phải file PSD/PSB. ',
   ai: 'File .ai này không lưu kèm PDF. Hãy mở Illustrator, lưu lại và tick Create PDF Compatible File.',
+  pdf: 'File này không phải PDF hợp lệ, có thể do tải về chưa xong.',
+  noimg: 'PDF này không có ảnh nhúng nào đủ lớn. Hãy đổi mục File PDF sang Xuất nguyên trang.',
   mode: 'Kiểu màu hoặc kiểu nén của file này trình duyệt chưa đọc được. Hãy dùng bản Google Drive.',
   merged: 'File lưu không kèm ảnh gộp (tắt Maximize Compatibility). Hãy dùng bản Google Drive để dựng lại từ layer.',
   cut: 'File bị thiếu dữ liệu, có thể do tải về chưa xong. Hãy tải lại file.'
@@ -138,7 +181,8 @@ function row(f) {
   var li = el('li'), bar = el('div', 'bar'), o = { cv: el('canvas', 'thumb'), nm: el('p', 'fname', f.name), st: el('p', 'stat', 'Đang đọc…'), sz: el('p', 'size', size(f.size)), act: el('div', 'bar-a') }, info = el('div', 'info');
   info.append(o.nm, o.st, o.sz); bar.append(o.cv, info, o.act); li.append(bar); rows.append(li); return o;
 }
-async function save(o, f, c, title, note) {
+async function save(o, f, c, title, note, part) {
+  if (type0() === 'image/jpeg') { var fl = document.createElement('canvas'); fl.width = c.width; fl.height = c.height; var fg = fl.getContext('2d'); fg.fillStyle = '#fff'; fg.fillRect(0, 0, fl.width, fl.height); fg.drawImage(c, 0, 0); c = fl; }
   var type = $('p-fmt').value, ql = keep() ? 1 : $('p-q').value / 100, blob = await new Promise(function (k) { c.toBlob(k, type, ql); });
   if (blob && blob.type !== type) { blob = await new Promise(function (k) { c.toBlob(k, 'image/jpeg', ql); }); note += ' Trình duyệt này không xuất được WebP nên đổi sang JPG.'; }
   if (!blob) throw new Error('mem');
@@ -147,14 +191,23 @@ async function save(o, f, c, title, note) {
   var name = title, i = 2; while (used.has(name)) name = title + '-' + i++; used.add(name);
   name += blob.type === 'image/webp' ? '.webp' : '.jpg';
   o.nm.textContent = name; o.st.className = 'stat ok'; o.st.textContent = 'Xong, ' + c.width + ' × ' + c.height + ' px.' + note;
-  o.sz.textContent = size(f.size) + ' → ' + size(blob.size);
+  o.sz.textContent = (part ? '' : size(f.size) + ' → ') + size(blob.size);
   var a = el('a', 'btn', 'Tải về'); a.href = URL.createObjectURL(blob); a.download = name; o.act.append(a); done.push({ name: name, blob: blob });
 }
 async function one(f) {
   var o = row(f), T = keep() ? 0 : +$('p-size').value, base = slug(f.name);
   try {
-    if (/\.ai$/i.test(f.name)) {
-      await readAi(f, T, async function (c, i, n) { if (i > 1) o = row(f); await save(o, f, c, n > 1 ? base + '-' + i : base, n > 1 ? ' Artboard ' + i + '/' + n + '.' : ''); });
+    var isPdf = /\.pdf$/i.test(f.name);
+    if (isPdf && $('p-pdf').value === 'anh') {
+      var first = true;
+      await readPdfImgs(f, T, async function (c, i, p, big) {
+        if (!first) o = row(f); first = false;
+        await save(o, f, c, base + '-anh-' + i, ' Trang ' + p + '.' + (big < 1000 ? ' Ảnh hơi nhỏ, nên xin file gốc.' : ''), true);
+      }, function (i, n) { if (first) o.st.textContent = 'Đang đọc trang ' + i + '/' + n; });
+      return;
+    }
+    if (isPdf || /\.ai$/i.test(f.name)) {
+      await readAi(f, T, async function (c, i, n) { if (i > 1) o = row(f); await save(o, f, c, isPdf ? base + '-trang-' + i : n > 1 ? base + '-' + i : base, n > 1 ? (isPdf ? ' Trang ' : ' Artboard ') + i + '/' + n + '.' : ''); });
       return;
     }
     var r = await readPsd(f, T, function (p) { o.st.textContent = 'Đang đọc ' + Math.round(p * 100) + '%'; }), src = null;
