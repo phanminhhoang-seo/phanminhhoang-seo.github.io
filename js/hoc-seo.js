@@ -21,6 +21,8 @@
           o.classList.toggle('is-right', i === right);
           o.classList.toggle('is-wrong', i === pick && pick !== right);
         });
+        q.classList.add('is-answered');
+        $('.q-why strong', q).textContent = pick === right ? 'Đúng rồi.' : `Chưa đúng, đáp án là ${'ABCD'[right]}.`;
         $('.q-why', q).open = true;
         const ok = [...state.values()].filter(Boolean).length;
         if (state.size < qs.length) { out.textContent = `Đã làm ${state.size}/${qs.length} câu, đúng ${ok}.`; return; }

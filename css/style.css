@@ -558,8 +558,15 @@ html.ck-lock, html.ck-lock body { overflow: hidden; }
 .q-opt { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; border-radius: 12px; cursor: pointer; }
 .q-opt:hover { background: #eef2f8; }
 .q-opt input { margin: 5px 0 0; width: 17px; height: 17px; flex: none; }
-.q-opt.is-right { background: #e3f4f1; box-shadow: 0 0 0 1px var(--ctr) inset; }
-.q-opt.is-wrong { background: #fdecea; box-shadow: 0 0 0 1px #c5221f inset; }
+.q-opt + .q-opt { margin-top: 6px; }
+.q-opt.is-right { background: #e3f4f1; font-weight: 600; }
+.q-opt.is-right::after, .q-opt.is-wrong::after { margin-left: auto; flex: none; font-size: .82rem; font-weight: 600; line-height: 1.65rem; }
+.q-opt.is-right::after { content: "✓ Đúng"; color: #00695c; }
+.q-opt.is-wrong::after { content: "✕ Bạn chọn"; color: #b3261e; }
+.q.is-answered .q-why summary { display: none; }
+.prose .q.is-answered .q-why { margin-top: 12px; padding: 12px 0 0 12px; border-top: 1px solid var(--rule); }
+.prose .q.is-answered .q-why p { margin: 0; }
+.q-opt.is-wrong { background: none; color: var(--muted); }
 .prose .q-why { border-bottom: 0; padding: 8px 12px 0; }
 .prose .q-why summary { font-size: .92rem; color: var(--link); }
 .quiz-score { font-weight: 600; min-height: 1.6em; }
