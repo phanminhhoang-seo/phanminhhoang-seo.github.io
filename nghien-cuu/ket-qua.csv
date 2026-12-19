@@ -1,0 +1,31 @@
+id,cau_hoi,trang_dung,hang_A,hang_B,hang_C,hang_D,hang_E,hang_F,trang_hang_1_A,trang_hang_1_C
+1,khoá học geo 1 kèm 1 học phí bao nhiêu,/dich-vu/khoa-hoc-geo/,1,1,1,1,1,1,/dich-vu/khoa-hoc-geo/,/dich-vu/khoa-hoc-geo/
+2,khoá học seo cơ bản cho người mới giá bao nhiêu,/dich-vu/mentor-seo/,1,1,6,1,1,1,/dich-vu/mentor-seo/,/blog/e-e-a-t-la-gi/
+3,thuê dịch vụ geo mỗi tháng hết bao nhiêu tiền,/dich-vu/geo/,1,1,8,1,1,2,/dich-vu/geo/,/blog/e-e-a-t-la-gi/
+4,doanh nghiệp muốn đào tạo nhân viên làm geo thì tìm ai,/dich-vu/khoa-hoc-geo/,1,1,4,1,1,1,/dich-vu/khoa-hoc-geo/,/blog/bo-cau-hoi-do-geo/
+5,ai kiểm tra giúp báo giá của agency seo,/dich-vu/co-van-seo-geo/,1,1,1,1,1,1,/dich-vu/co-van-seo-geo/,/dich-vu/co-van-seo-geo/
+6,tối ưu ứng dụng trên app store và google play là gì,/blog/aso-la-gi/|/dich-vu/aso/,1,1,1,1,1,1,/blog/aso-la-gi/,/blog/aso-la-gi/
+7,rag là gì,/blog/rag-la-gi/,1,1,1,1,1,2,/blog/rag-la-gi/,/blog/rag-la-gi/
+8,bm25 chấm điểm thế nào,/blog/bm25-hybrid-search/,1,1,1,1,1,1,/blog/bm25-hybrid-search/,/blog/bm25-hybrid-search/
+9,vector search tìm theo nghĩa ra sao,/blog/embedding-vector-search/,1,1,1,1,1,1,/blog/embedding-vector-search/,/blog/embedding-vector-search/
+10,ai mode tách một câu hỏi thành nhiều truy vấn thế nào,/blog/query-fan-out-la-gi/,1,1,1,1,1,1,/blog/query-fan-out-la-gi/,/blog/query-fan-out-la-gi/
+11,bot ai có đọc được javascript không,/blog/ai-bot-doc-javascript/,1,1,1,1,1,2,/blog/ai-bot-doc-javascript/,/blog/ai-bot-doc-javascript/
+12,gptbot và oai-searchbot khác nhau chỗ nào,/blog/cac-loai-bot-ai/,1,1,1,1,1,2,/blog/cac-loai-bot-ai/,/blog/cac-loai-bot-ai/
+13,có nên làm file llms.txt không,/blog/llms-txt-la-gi/,1,1,1,1,1,1,/blog/llms-txt-la-gi/,/blog/llms-txt-la-gi/
+14,vì sao chatgpt nói sai giá của công ty tôi,/blog/vi-sao-ai-tra-loi-sai-ve-thuong-hieu/,1,1,1,1,1,1,/blog/vi-sao-ai-tra-loi-sai-ve-thuong-hieu/,/blog/vi-sao-ai-tra-loi-sai-ve-thuong-hieu/
+15,được nhắc tên mà không có link thì có ích gì,/blog/brand-mention-la-gi/,1,1,8,1,1,1,/blog/brand-mention-la-gi/,/cong-cu/chuyen-video-doc-ngang/
+16,làm sao để google không nhầm tôi với người trùng tên,/blog/entity-la-gi/,2,2,16,2,1,5,/blog/vi-sao-ai-tra-loi-sai-ve-thuong-hieu/,/dich-vu/mentor-seo/
+17,đo traffic từ chatgpt trong ga4 ở đâu,/blog/ga4-kenh-ai-assistant/,1,1,1,1,1,1,/blog/ga4-kenh-ai-assistant/,/blog/ga4-kenh-ai-assistant/
+18,search console có xem được lượt nhấp từ ai overviews không,/blog/search-console-click-ctr-ai/|/blog/search-console-bao-cao-ai/,1,1,1,1,1,1,/blog/search-console-click-ctr-ai/,/blog/search-console-bao-cao-ai/
+19,cần hỏi bao nhiêu câu để đo thương hiệu trên ai,/blog/bo-cau-hoi-do-geo/|/hoc-seo/do-thuong-hieu-tren-ai/,1,1,15,1,1,1,/blog/bo-cau-hoi-do-geo/,/blog/quang-cao-trong-ai-mode/
+20,trang đã thu thập nhưng chưa được lập chỉ mục phải làm sao,/blog/seo-indexing-cleanup/,1,1,1,1,1,1,/blog/seo-indexing-cleanup/,/blog/seo-indexing-cleanup/
+21,audit website cần kiểm tra những gì,/blog/checklist-seo-audit/,1,1,2,1,1,5,/blog/checklist-seo-audit/,/blog/ai-bot-doc-javascript/
+22,dấu hiệu nên tránh khi chọn agency geo,/blog/chon-agency-geo/,1,1,2,1,1,1,/blog/chon-agency-geo/,/dich-vu/geo/
+23,đăng ký chatgpt business hub cần xác minh những gì,/blog/cach-dang-ky-chatgpt-business-hub/,1,1,1,1,1,1,/blog/cach-dang-ky-chatgpt-business-hub/,/blog/cach-dang-ky-chatgpt-business-hub/
+24,tắt logo gemini trên video thế nào,/blog/xoa-logo-gemini-video/,1,1,1,1,1,2,/blog/xoa-logo-gemini-video/,/blog/xoa-logo-gemini-video/
+25,chuyển video ngang thành dọc miễn phí,/cong-cu/chuyen-video-doc-ngang/,2,2,1,2,2,2,/,/cong-cu/chuyen-video-doc-ngang/
+26,chuyển file psd sang jpg hàng loạt,/cong-cu/chuyen-psd-sang-jpg/,1,1,1,1,1,1,/cong-cu/chuyen-psd-sang-jpg/,/cong-cu/chuyen-psd-sang-jpg/
+27,noindex và robots.txt khác nhau thế nào,/hoc-seo/crawl-index/,1,1,1,1,1,1,/hoc-seo/crawl-index/,/hoc-seo/crawl-index/
+28,viết title và meta description sao cho người ta muốn bấm,/hoc-seo/title-meta-heading/,1,1,1,1,1,2,/hoc-seo/title-meta-heading/,/hoc-seo/title-meta-heading/
+29,nghiên cứu từ khoá không cần công cụ trả phí,/hoc-seo/nghien-cuu-tu-khoa/,1,1,25,1,1,1,/hoc-seo/nghien-cuu-tu-khoa/,/blog/bm25-hybrid-search/
+30,đặt câu trả lời ngay đầu bài có giúp ai trích dẫn không,/blog/ai-answer-first/,1,1,7,1,1,1,/blog/ai-answer-first/,/blog/semantic-search-seo/

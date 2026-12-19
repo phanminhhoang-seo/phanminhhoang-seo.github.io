@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thử nghiệm BM25 tiếng Việt: đoạn nào được máy chọn?</title>
+<meta name="description" content="Chia 55 trang thành 682 đoạn, hỏi 30 câu. Đoạn mất tiêu đề tụt từ 28 xuống 21 câu đúng, gõ không dấu còn 20. Có script và dữ liệu để chạy lại.">
+<link rel="canonical" href="https://phanminhhoang-seo.github.io/blog/thu-nghiem-bm25-tieng-viet/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="alternate" hreflang="vi" href="https://phanminhhoang-seo.github.io/blog/thu-nghiem-bm25-tieng-viet/">
+<link rel="alternate" hreflang="x-default" href="https://phanminhhoang-seo.github.io/blog/thu-nghiem-bm25-tieng-viet/">
+<meta name="author" content="Phan Minh Hoàng">
+<meta property="og:site_name" content="Phan Minh Hoàng SEO">
+<meta name="application-name" content="Phan Minh Hoàng SEO">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Thử nghiệm BM25 tiếng Việt: đoạn nào được máy chọn?">
+<meta property="og:description" content="Chia 55 trang thành 682 đoạn, hỏi 30 câu. Đoạn mất tiêu đề tụt từ 28 xuống 21 câu đúng, gõ không dấu còn 20. Có script và dữ liệu để chạy lại.">
+<meta property="og:url" content="https://phanminhhoang-seo.github.io/blog/thu-nghiem-bm25-tieng-viet/">
+<meta property="og:image" content="https://phanminhhoang-seo.github.io/phan-minh-hoang.png">
+<meta property="og:locale" content="vi_VN">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f7f8fa">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/be-vietnam-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/be-vietnam-pro-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/be-vietnam-pro-vietnamese-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css">
+<meta property="article:published_time" content="2026-12-19">
+<meta property="article:modified_time" content="2026-12-19">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":"https://phanminhhoang-seo.github.io/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://phanminhhoang-seo.github.io/blog/"},{"@type":"ListItem","position":3,"name":"Thử nghiệm BM25","item":"https://phanminhhoang-seo.github.io/blog/thu-nghiem-bm25-tieng-viet/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Thử nghiệm BM25 tiếng Việt: 30 câu hỏi, 682 đoạn văn, đoạn nào được chọn?","description":"Chia 55 trang thành 682 đoạn, hỏi 30 câu. Đoạn mất tiêu đề tụt từ 28 xuống 21 câu đúng, gõ không dấu còn 20. Có script và dữ liệu để chạy lại.","url":"https://phanminhhoang-seo.github.io/blog/thu-nghiem-bm25-tieng-viet/","mainEntityOfPage":"https://phanminhhoang-seo.github.io/blog/thu-nghiem-bm25-tieng-viet/","inLanguage":"vi","datePublished":"2026-12-19T15:00:00+07:00","dateModified":"2026-12-19T15:00:00+07:00","author":{"@type":"Person","@id":"https://phanminhhoang-seo.github.io/#person","name":"Phan Minh Hoàng","url":"https://phanminhhoang-seo.github.io/"},"publisher":{"@id":"https://phanminhhoang-seo.github.io/#person"},"isPartOf":{"@type":"Blog","url":"https://phanminhhoang-seo.github.io/blog/"},"wordCount":1056,"articleSection":"GEO","about":[{"@type":"Thing","name":"Okapi BM25","sameAs":"https://en.wikipedia.org/wiki/Okapi_BM25"},{"@type":"Thing","name":"Information retrieval","sameAs":"https://en.wikipedia.org/wiki/Information_retrieval"}],"image":"https://phanminhhoang-seo.github.io/phan-minh-hoang.png"}</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});try{if(localStorage.getItem('pmh-cookie')==='granted')gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'})}catch(e){}gtag('js',new Date());gtag('config','G-WF7PFV41D7');addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-WF7PFV41D7';document.head.appendChild(s)},1500)});</script>
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua đến nội dung chính</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/">Phan Minh Hoàng <span>SEO</span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"><span></span></span>Menu</button>
+<nav class="site-nav" id="site-nav" aria-label="Điều hướng chính"><ul class="nav-list"><li><a href="/dich-vu/">Dịch vụ</a></li><li><a href="/#kinh-nghiem">Kinh nghiệm</a></li><li><a href="/#du-an">Dự án</a></li><li><a href="/blog/" aria-current="page">Blog</a></li><li><a href="/hoc-seo/">Học SEO</a></li><li><a href="/cong-cu/">Công cụ</a></li><li><a href="/#lien-he">Liên hệ</a></li><li><a class="lang" href="/en/blog/" hreflang="en" lang="en">English</a></li></ul></nav>
+</div>
+</header>
+<main id="main"><nav class="crumbs wrap" aria-label="Breadcrumb"><ol><li><a href="/">Trang chủ</a></li><li><a href="/blog/">Blog</a></li><li aria-current="page">Thử nghiệm BM25</li></ol></nav><article class="wrap" aria-labelledby="post-t">
+<header class="post-head"><h1 id="post-t">Thử nghiệm BM25 tiếng Việt: 30 câu hỏi, 682 đoạn văn, đoạn nào được chọn?</h1>
+<div class="author"><img src="/images/phan-minh-hoang-56.webp" width="44" height="44" alt=""><div>
+<p class="a-name"><a href="/" rel="author">Phan Minh Hoàng</a></p>
+<p class="a-role">Chuyên gia SEO và GEO, SEO Leader tại Forza</p>
+<p class="a-meta">Đăng <time datetime="2026-12-19">19/12/2026</time>. 5 phút đọc.</p>
+</div></div></header>
+<div class="prose">
+<p class="lead">Khi tách đoạn văn khỏi tiêu đề trang và tiêu đề mục, số câu hỏi tìm đúng trang ở vị trí đầu giảm từ 28 xuống 21 trên 30 câu. Khi người hỏi gõ không dấu, con số còn 20. Đó là kết quả thử BM25 trên chính website này, có script và dữ liệu để bạn chạy lại.</p>
+<nav class="toc" aria-labelledby="toc-t"><h2 id="toc-t">Mục lục</h2><ol><li><a href="#vi-sao">Vì sao tôi làm thử nghiệm này?</a></li><li><a href="#cach-lam">Cách làm</a></li><li><a href="#ket-qua">Kết quả</a></li><li><a href="#tieu-de">Đoạn mất tiêu đề: 7 câu tụt khỏi hạng 1</a></li><li><a href="#khong-dau">Gõ không dấu: sai ở máy, không sai ở bài viết</a></li><li><a href="#khoa-khoa">“Khoá” hay “khóa”: tôi đoán sai</a></li><li><a href="#gioi-han">Thử nghiệm này chưa nói được gì?</a></li><li><a href="#chay-lai">Tự chạy lại</a></li><li><a href="#refs">Nguồn tham khảo</a></li></ol></nav>
+<section id="vi-sao">
+<h2>1. Vì sao tôi làm thử nghiệm này?</h2>
+<p>Lời khuyên “mỗi đoạn phải tự đứng được một mình” xuất hiện trong rất nhiều bài viết về GEO. Tôi cũng từng nói vậy. Nhưng ít bài đưa ra con số cho thấy một đoạn thiếu ngữ cảnh thì mất bao nhiêu cơ hội, nhất là với tiếng Việt.</p><p>Tiếng Việt còn hai chuyện riêng: nhiều người gõ không dấu, và cùng một chữ có hai cách đặt dấu, “khoá” và “khóa”. Với mắt người thì như nhau. Với máy so khớp từng chữ thì khác.</p>
+</section>
+<section id="cach-lam">
+<h2>2. Cách làm</h2>
+<ol><li>Lấy 55 trang tiếng Việt của website này, không tính các trang danh mục, bản ngày 19/12/2026 trước khi đăng bài này.</li><li>Tách mỗi trang theo H2 và H3, mỗi đoạn tối đa 180 từ, được 682 đoạn.</li><li>Viết 30 câu hỏi theo cách khách hay hỏi, ghi sẵn trang đúng cho từng câu trước khi xem kết quả xếp hạng.</li><li>Chấm điểm bằng BM25 với k1 = 1,2 và b = 0,75, rồi xem trang đúng đứng thứ mấy.</li></ol><p>BM25 là cách chấm điểm theo từ khoá, vẫn được dùng ở bước tìm nguồn của nhiều hệ thống. Nếu chưa quen, bạn đọc trước bài <a href="/blog/bm25-hybrid-search/">BM25 là gì</a>. Bài này không giải thích lại, chỉ đo.</p>
+</section>
+<section id="ket-qua">
+<h2>3. Kết quả</h2>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Số câu tìm đúng trang, trên 30 câu hỏi"><table><caption>Số câu tìm đúng trang, trên 30 câu hỏi</caption><thead><tr><th scope="col">Trường hợp</th><th scope="col">Đúng ở hạng 1</th><th scope="col">Đúng trong top 3</th><th scope="col">MRR</th></tr></thead><tbody><tr><td>Đoạn có kèm tiêu đề, gõ đủ dấu</td><td><strong>28</strong></td><td>30</td><td>0,967</td></tr><tr><td>Đoạn bị bỏ tiêu đề, gõ đủ dấu</td><td><strong>21</strong></td><td>28</td><td>0,830</td></tr><tr><td>Đoạn có kèm tiêu đề, gõ không dấu</td><td><strong>20</strong></td><td>22</td><td>0,733</td></tr><tr><td>Gõ không dấu, máy bỏ dấu cả hai bên</td><td><strong>29</strong></td><td>30</td><td>0,983</td></tr><tr><td>Gõ “khóa” trong khi web viết “khoá”</td><td><strong>28</strong></td><td>30</td><td>0,967</td></tr></tbody></table></div><p>MRR là điểm trung bình theo thứ hạng: đứng đầu được 1 điểm, đứng thứ hai được 0,5 điểm, đứng thứ tư được 0,25 điểm.</p>
+</section>
+<section id="tieu-de">
+<h2>4. Đoạn mất tiêu đề: 7 câu tụt khỏi hạng 1</h2>
+<p>Nội dung từng đoạn giữ nguyên, tôi chỉ bỏ tiêu đề trang và tiêu đề mục. Bảy câu đang đứng đầu bị tụt. Câu “audit website cần kiểm tra những gì” tụt từ hạng 1 xuống hạng 5, dù trang đích là một checklist 86 đầu việc.</p><p>Trang đó được tách thành 23 đoạn, nhưng chỉ 6 đoạn có chữ “audit” trong phần nội dung. Người đọc không thấy thiếu, vì tiêu đề ở ngay trên đã nói rõ. Đoạn bị cắt rời thì mất luôn thông tin đó.</p><p>Cách sửa không phải là nhồi từ khoá. Chỉ cần câu đầu của mỗi mục gọi đúng tên thứ đang nói: “Audit website nên bắt đầu từ crawl” thay vì “Nên bắt đầu từ đây”.</p>
+</section>
+<section id="khong-dau">
+<h2>5. Gõ không dấu: sai ở máy, không sai ở bài viết</h2>
+<p>Câu “nghiên cứu từ khoá không cần công cụ trả phí” đứng đầu khi gõ đủ dấu, và rơi xuống hạng 25 khi gõ không dấu. Nhưng nếu hệ thống bỏ dấu cả câu hỏi lẫn bài viết, kết quả trở lại 29 trên 30.</p><p>Nghĩa là đây là việc của công cụ tìm kiếm, bạn không cần viết thêm bản không dấu vào bài. Riêng ô tìm kiếm hoặc chatbot trên website của bạn thì nên kiểm tra, vì phần đó bạn tự quyết được.</p>
+</section>
+<section id="khoa-khoa">
+<h2>6. “Khoá” hay “khóa”: tôi đoán sai</h2>
+<p>Trước khi chạy, tôi nghĩ chỗ này sẽ mất điểm nhiều. Website dùng “khoá” 377 lần và “khóa” đúng 3 lần. Kết quả trên 30 câu không đổi, vì chỉ 3 câu có chữ bị ảnh hưởng và các chữ còn lại trong câu đủ để tìm ra trang.</p><p>Với câu rất ngắn thì khác. Tôi thử thêm “khóa học seo”: máy đưa trang khoá học GEO lên đầu, trang khoá học SEO đúng ra phải đứng đầu lại xếp sau. Lý do là chữ “khóa” hiếm trên website nên được chấm điểm rất cao, và nó chỉ nằm trong phần tôi trích lại câu hỏi của người dùng.</p><p>Vì vậy tôi giữ một cách viết cho cả website, và không rải thêm cách viết kia.</p>
+</section>
+<section id="gioi-han">
+<h2>7. Thử nghiệm này chưa nói được gì?</h2>
+<ul><li><strong>Đây không phải ChatGPT hay Google.</strong> Các hệ thống đó còn tìm theo nghĩa, xếp hạng lại và nhiều khả năng đã tự xử lý dấu tiếng Việt. Con số ở đây chỉ cho thấy tìm theo từ khoá thuần tuý phản ứng thế nào.</li><li><strong>Câu hỏi do người biết rõ website viết ra,</strong> nên kết quả 28 trên 30 có thể đẹp hơn thực tế. Thứ đáng tin hơn là mức chênh giữa các trường hợp, vì cùng một bộ câu hỏi.</li><li><strong>Chỉ một website, 30 câu.</strong> Website khác có thể cho mức chênh khác.</li></ul><p>Một chuyện nữa: lần chạy đầu, hai câu trượt hoàn toàn. Hoá ra script loại nhầm hai trang chỉ vì trong bài có nhắc chữ “noindex”. Bảng ở trên là kết quả sau khi sửa. Khi một con số quá lạ, hãy nghi công cụ đo trước.</p>
+</section>
+<section id="chay-lai">
+<h2>8. Tự chạy lại</h2>
+<p>Bạn cần Python và thư viện beautifulsoup4. Thay thư mục website và file câu hỏi bằng của bạn:</p><pre><code>python3 thu-nghiem-bm25.py thu-muc-website cau-hoi.csv</code></pre><ul><li><a href="/nghien-cuu/thu-nghiem-bm25.py">Script thử nghiệm</a></li><li><a href="/nghien-cuu/cau-hoi.csv">30 câu hỏi và trang đúng</a></li><li><a href="/nghien-cuu/ket-qua.csv">Kết quả từng câu</a></li></ul><p>Website thay đổi thì số sẽ xê dịch. Nếu bạn chạy ra kết quả khác hẳn, gửi cho tôi, tôi sẽ cập nhật vào bài.</p><aside class="post-cta"><p>Buổi 5 của khoá GEO chuyên sâu là viết lại một trang chính của bạn, sao cho từng đoạn tự đứng được.</p><a href="/dich-vu/khoa-hoc-geo/">Xem khoá học GEO</a></aside>
+</section>
+<section id="refs"><h2>Nguồn tham khảo</h2><ul><li>Stephen Robertson và Hugo Zaragoza, “The Probabilistic Relevance Framework: BM25 and Beyond”, 2009.</li></ul></section>
+</div>
+<footer class="post-foot"><h2>Đọc tiếp</h2><ul><li><a href="/blog/bm25-hybrid-search/">BM25 là gì? Vì sao từ khoá vẫn quan trọng với AI search</a></li><li><a href="/blog/audit-geo-thuc-te/">Audit GEO thực tế: 27 điểm kiểm tra trên 99 trang</a></li><li><a href="/blog/rag-la-gi/">RAG là gì? Cách AI tìm nguồn web trước khi trả lời</a></li><li><a href="/dich-vu/khoa-hoc-geo/">Khoá học GEO</a></li><li><a href="/blog/">Tất cả bài viết</a></li></ul></footer>
+</article></main>
+<footer class="site-footer"><div class="wrap"><nav aria-label="Liên kết cuối trang"><ul class="foot-links"><li><a href="/dich-vu/seo/">Dịch vụ SEO</a></li><li><a href="/dich-vu/geo/">Dịch vụ GEO</a></li><li><a href="/dich-vu/aso/">Dịch vụ ASO</a></li><li><a href="/dich-vu/mentor-seo/">Khoá học SEO 1 kèm 1</a></li><li><a href="/dich-vu/khoa-hoc-geo/">Khoá học GEO</a></li><li><a href="/hoc-seo/">Học SEO</a></li><li><a href="/blog/">Blog</a></li><li><a href="/#lien-he">Liên hệ</a></li><li><a href="/chinh-sach-quyen-rieng-tu/">Chính sách quyền riêng tư</a></li><li><a href="/dieu-khoan-su-dung/">Điều khoản sử dụng</a></li></ul></nav><p class="foot-loc">Phan Minh Hoàng SEO – TP. Hồ Chí Minh, Việt Nam</p><p>© 2026 Phan Minh Hoàng. Cập nhật 12/2026.</p></div></footer>
+<script src="/js/main.js" defer></script>
+</body>
+</html>
