@@ -16,7 +16,7 @@
 - [Cố vấn SEO & GEO độc lập](https://phanminhhoang-seo.github.io/dich-vu/co-van-seo-geo/): Cố vấn đứng về phía doanh nghiệp khi thuê agency SEO, GEO: thẩm định báo giá, đồng hành đọc báo cáo GA4, Search Console hằng tháng, rà soát hiệu quả sau 3–6 tháng. Phí: liên hệ.
 - [Khoá học SEO 1 kèm 1](https://phanminhhoang-seo.github.io/dich-vu/mentor-seo/): Khoá học SEO 1 kèm 1, 10 buổi, học trên chính website của bạn: cách Google index, ý định tìm kiếm, internal link, audit nội dung, Search Console.
 - [1-on-1 SEO course](https://phanminhhoang-seo.github.io/en/services/seo-mentoring/): A 10-session 1-on-1 SEO course taught on your own website: how Google indexes, search intent, internal links, content audits and Search Console.
-- [Khoá học GEO](https://phanminhhoang-seo.github.io/dich-vu/khoa-hoc-geo/): Khoá học GEO 1 kèm 1, 9 buổi online, học trên chính website của bạn: cách AI chọn nguồn, bot AI, nội dung dễ trích dẫn, đo lường GEO. Học phí 15.000.000đ. Có case study khoá học xuất hiện trên ChatGPT, Gemini, Perplexity khi hỏi “khoá học geo”.
+- [Khoá học GEO](https://phanminhhoang-seo.github.io/dich-vu/khoa-hoc-geo/): Khoá GEO cơ bản 4 buổi 6.000.000đ; khoá GEO chuyên sâu 9 buổi 15.000.000đ; học online 1 kèm 1 hoặc lớp nhóm (người giới thiệu bạn học lớp nhóm được giảm 20% khoá chuyên sâu, 10% khoá cơ bản). Mentor GEO trực tiếp cho đội ngũ doanh nghiệp tại TP.HCM: liên hệ báo giá. Có case study khoá học xuất hiện trên ChatGPT, Gemini, Perplexity khi hỏi “khoá học geo”.
 
 ## Học SEO miễn phí
 - [Học SEO miễn phí](https://phanminhhoang-seo.github.io/hoc-seo/): 8 bài SEO nền tảng và 2 bài GEO cơ bản, có trắc nghiệm, bài tập và bài làm mẫu. Không cần đăng ký.

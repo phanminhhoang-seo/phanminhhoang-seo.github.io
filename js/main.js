@@ -191,7 +191,7 @@ const PMH_CHAT = true;
   } : {
     open: 'Hỏi trợ lý AI', title: 'Trợ lý AI', sub: 'Hỏi về dịch vụ SEO, GEO và khoá học',
     close: 'Đóng khung chat', placeholder: 'Nhập câu hỏi của bạn…', send: 'Gửi',
-    hello: 'Chào bạn! Mình là trợ lý AI trên website của Hoàng. Bạn cứ hỏi về dịch vụ SEO, GEO hoặc các khoá học 1 kèm 1 nhé.',
+    hello: 'Chào bạn! Mình là trợ lý AI trên website của Hoàng. Bạn cứ hỏi về dịch vụ SEO, GEO hoặc các khoá học nhé.',
     note: 'Trợ lý AI có thể trả lời chưa chính xác. Nội dung chat được lưu lại để Hoàng hỗ trợ bạn.',
     gate: 'Trước khi chat: nội dung bạn nhập được lưu lại và gửi tới Anthropic (Claude), Google (Gemini) ở nước ngoài để tạo câu trả lời. Câu trả lời do AI tạo tự động. Vui lòng không nhập thông tin nhạy cảm (CCCD, thẻ, mật khẩu).',
     gateBtn: 'Đồng ý và bắt đầu chat',
