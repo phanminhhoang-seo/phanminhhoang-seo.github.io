@@ -26,8 +26,9 @@
   ];
   const T_FOLD = 3.7, T_FLY = 4.05, T_OPEN = 4.5, T_END = 5.3;
 
+  const uncover = () => document.documentElement.classList.remove('kg-wait');
   const intro = (from) => {
-    if (reduce || !photo || document.querySelector('.kg')) return;
+    if (reduce || !photo || document.querySelector('.kg')) { uncover(); return; }
     const root = document.createElement('div');
     root.className = 'kg';
     const cv = document.createElement('canvas');
@@ -38,7 +39,7 @@
     root.append(cv, skip);
     document.body.append(root);
     const c = cv.getContext('2d');
-    if (!c) { root.remove(); return; }
+    if (!c) { root.remove(); uncover(); return; }
     document.documentElement.classList.add('ck-lock');
     skip.focus({ preventScroll: true });
 
@@ -67,8 +68,7 @@
     addEventListener('resize', size);
 
     const PAPER = '#f7f8fa';
-    const start = performance.now();
-    let shift = 0, raf = 0;
+    let start = 0, shift = 0, raf = 0; // the clock starts on the first drawn frame, so a background tab still gets the whole opening
     const done = () => {
       cancelAnimationFrame(raf);
       removeEventListener('resize', size);
@@ -76,19 +76,21 @@
       document.documentElement.classList.remove('ck-lock');
       root.remove();
     };
-    const jump = () => { const t = (performance.now() - start) / 1000 + shift; if (t < T_FLY) shift += T_FLY - t; };
+    const jump = () => { if (!start) return; const t = (performance.now() - start) / 1000 + shift; if (t < T_FLY) shift += T_FLY - t; };
     const key = (e) => { if (e.key === 'Escape') jump(); };
     root.addEventListener('click', jump);
     addEventListener('keydown', key);
 
     const frame = (now) => {
+      if (!start) start = now;
       const t = Math.max(0, (now - start) / 1000) + shift;
       if (t >= T_END) { done(); return; }
       root.classList.toggle('out', t > T_FOLD);
       c.clearRect(0, 0, W, H);
-      c.globalAlpha = out3(span(t, 0, .3));
+      c.globalAlpha = from.covered ? 1 : out3(span(t, 0, .3));
       c.fillStyle = PAPER;
       c.fillRect(0, 0, W, H);
+      uncover();
 
       const fold = inOut(span(t, T_FOLD, T_FLY + .25));
       const me = { x: pts[0].x, y: pts[0].y };
@@ -190,7 +192,11 @@
     const mixRing = (p) => (p < .9 ? BLUE : '#fff');
     raf = requestAnimationFrame(frame);
   };
-  addEventListener('pmh-consent', (e) => intro(e.detail));
+  addEventListener('pmh-consent', (e) => intro(e.detail)); // first visit: right after the cookie choice
+  // every later visit: straight away (the inline script in <head> sets kg-wait; links to a section such as /#du-an skip it)
+  const centre = () => ({ x: innerWidth / 2, y: innerHeight / 2, covered: true });
+  if (document.documentElement.classList.contains('kg-wait')) intro(centre());
+  addEventListener('pageshow', (e) => { if (e.persisted && !location.hash && !document.querySelector('.ck-overlay:not([hidden])')) intro(centre()); });
 
   /* ---------- Experience: a path the portrait travels as the visitor scrolls ---------- */
   const ol = document.querySelector('.timeline');

@@ -1,4 +1,6 @@
 /* Opening graph */
+.kg-wait::before { content: ""; position: fixed; inset: 0; z-index: 2147482000; background: #f7f8fa; animation: kg-wait 0s 4s forwards; }
+@keyframes kg-wait { to { visibility: hidden; } }
 .kg { position: fixed; inset: 0; z-index: 2147482000; touch-action: none; cursor: pointer; }
 .kg canvas { display: block; width: 100%; height: 100%; }
 .kg button { position: absolute; right: 20px; bottom: 20px; min-height: 44px; padding: 0 18px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink); font: 500 .9rem var(--font); cursor: pointer; transition: opacity .25s; }
