@@ -614,3 +614,13 @@ html.ck-lock, html.ck-lock body { overflow: hidden; }
 .bar-cell { display: flex; align-items: center; gap: 10px; min-width: 190px; }
 .bar-cell i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--clicks); }
 @media (min-width: 861px) and (max-width: 1010px) { .nav-list a { padding-inline: 6px; font-size: .88rem; } .nav-list { gap: 2px; } }
+
+.is-locked > :not(h2):not(.hv-card):not(.hv-lock) { display: none; }
+.hv-card, .hv-box { background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: 0 1px 2px rgb(23 32 44 / .05), 0 12px 32px -22px rgb(23 32 44 / .3); }
+.hv-card h3 { margin-top: 0; }
+.hv-form .btn, .nop-bai .btn, .hv-box .btn { color: #fff; }
+.nop-bai { display: grid; gap: 10px; justify-items: start; margin-top: 14px; }
+.nop-bai label { margin: 0; }
+.nop-bai input { font: inherit; width: 100%; color: var(--ink); background: var(--surface); border: 1px solid #8b96a5; border-radius: 10px; padding: 10px 12px; }
+.nop-bai .btn { font: 600 1rem var(--font); cursor: pointer; }
+.prose .lessons.from11 { counter-reset: ls 10; }

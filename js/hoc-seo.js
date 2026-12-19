@@ -27,6 +27,7 @@
         const ok = [...state.values()].filter(Boolean).length;
         if (state.size < qs.length) { out.textContent = `Đã làm ${state.size}/${qs.length} câu, đúng ${ok}.`; return; }
         out.textContent = `Xong. Bạn đúng ${ok}/${qs.length} câu (tính theo lần chọn đầu tiên).`;
+        if (slug && quiz.id === 'trac-nghiem-q' && !read()[`${slug}:q`]) save(`${slug}:q`, { ok, n: qs.length });
         if (quiz.id === 'dau-vao') place(ok, qs);
       });
     });
@@ -48,6 +49,101 @@
       box.hidden = false;
     };
   });
+
+  /* ---- Đăng ký học, nộp bài, tính điểm ---- */
+  const t0 = Date.now();
+  const CONSENT_VER = '2026-12-19';
+  const BAI = ['google-hoat-dong-the-nao', 'crawl-index', 'y-dinh-tim-kiem', 'nghien-cuu-tu-khoa', 'title-meta-heading', 'viet-noi-dung', 'internal-link', 'doc-search-console', 'ai-chon-nguon', 'do-thuong-hieu-tren-ai', 'phan-tich-doi-thu', 'ke-hoach-90-ngay'];
+  const el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); e.append(...kids); return e; };
+  const send = (hv, service, website, message) => fetch(PMH_ENDPOINT, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({
+    name: hv.name, email: hv.email, phone: hv.phone, website: website || '', service, message, company_url: '',
+    consent: '1', consent_at: hv.at, consent_ver: CONSENT_VER, page: location.href, t: String(Date.now() - t0) }) });
+  const tongTracNghiem = (d) => BAI.reduce((x, b) => x + (d[`${b}:q`] ? d[`${b}:q`].ok : 0), 0);
+  const diemTracNghiem = (d) => Math.round(tongTracNghiem(d) / (BAI.length * 3) * 400) / 10;
+
+  const regForm = (done) => {
+    const f = el('form', { className: 'lead-form hv-form', noValidate: true });
+    const fld = (id, label, type, ac, max) => el('p', { className: 'lf-field' }, el('label', { htmlFor: id, textContent: label }), el('input', { id, name: id, type, autocomplete: ac, required: true, maxLength: max }));
+    const goal = el('select', { id: 'hv-goal', name: 'hv-goal' }, ...['Làm cho công việc hiện tại', 'Tìm việc SEO', 'Làm cho doanh nghiệp của tôi', 'Tìm hiểu thêm'].map((x) => el('option', { textContent: x })));
+    const ck = (id, ...txt) => el('p', { className: 'lf-consent' }, el('label', {}, el('input', { type: 'checkbox', id, name: id }), el('span', {}, ...txt)));
+    const st = el('p', { className: 'lf-status' }); st.setAttribute('role', 'status'); st.setAttribute('aria-live', 'polite');
+    const trap = el('input', { name: 'company_url', type: 'text', tabIndex: -1, autocomplete: 'off' });
+    const hp = el('p', { className: 'lf-hp' }, trap); hp.setAttribute('aria-hidden', 'true');
+    const btn = el('button', { className: 'btn', type: 'submit', textContent: 'Đăng ký và bắt đầu làm bài' });
+    f.append(
+      el('div', { className: 'lf-grid' }, fld('hv-name', 'Họ tên *', 'text', 'name', 120), fld('hv-email', 'Email *', 'email', 'email', 160), fld('hv-phone', 'Số điện thoại *', 'tel', 'tel', 30), el('p', { className: 'lf-field' }, el('label', { htmlFor: 'hv-goal', textContent: 'Bạn học để làm gì?' }), goal)), hp,
+      ck('hv-ok', 'Tôi đồng ý để Phan Minh Hoàng dùng thông tin này để chấm bài và liên hệ về việc học. Dữ liệu được lưu, xử lý bởi Google (máy chủ ngoài Việt Nam) theo ', el('a', { href: '/chinh-sach-quyen-rieng-tu/', target: '_blank', rel: 'noopener', textContent: 'Chính sách quyền riêng tư' }), '. *'),
+      ck('hv-job', 'Không bắt buộc: tôi muốn được đánh giá năng lực để kết nối cơ hội việc làm. Hồ sơ chỉ được gửi cho nhà tuyển dụng sau khi tôi đồng ý từng nơi cụ thể.'),
+      el('p', { className: 'lf-actions' }, btn), st);
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const v = (i) => $('#' + i, f), say = (m, c) => { st.textContent = m; st.className = 'lf-status' + (c ? ' ' + c : ''); };
+      const bad = (i, m) => { v(i).setAttribute('aria-invalid', 'true'); v(i).focus(); say(m, 'err'); };
+      $$('input', f).forEach((i) => i.removeAttribute('aria-invalid'));
+      const hv = { name: v('hv-name').value.trim(), email: v('hv-email').value.trim(), phone: v('hv-phone').value.trim(), job: v('hv-job').checked };
+      if (!hv.name) return bad('hv-name', 'Vui lòng nhập họ tên.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(hv.email)) return bad('hv-email', 'Email chưa đúng định dạng.');
+      if (!/^\+?[\d\s.-]{9,20}$/.test(hv.phone) || hv.phone.replace(/\D/g, '').length < 9) return bad('hv-phone', 'Số điện thoại chưa đúng.');
+      if (!v('hv-ok').checked) return bad('hv-ok', 'Vui lòng tick ô đồng ý để đăng ký.');
+      if (trap.value) return undefined;
+      hv.at = new Date().toISOString(); hv.ma = 'HV-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+      btn.disabled = true; say('Đang gửi…');
+      try {
+        await send(hv, 'Học SEO: đăng ký', '', `Mã học viên: ${hv.ma}\nMục tiêu: ${v('hv-goal').value}\nĐánh giá năng lực, kết nối việc làm: ${hv.job ? 'CÓ đồng ý' : 'Không'}\n\n[Đồng ý xử lý dữ liệu: ${hv.at} | chính sách ${CONSENT_VER}]`);
+        save('hv', hv);
+        if (typeof gtag === 'function') gtag('event', 'sign_up', { method: 'hoc-seo' });
+        done(hv);
+      } catch (err) { btn.disabled = false; say('Chưa gửi được. Bạn kiểm tra mạng rồi thử lại.', 'err'); }
+    });
+    return f;
+  };
+
+  if (slug) {
+    const khoa = ['#trac-nghiem', '#bai-tap', '#dap-an'].map((i) => $(i)).filter(Boolean);
+    const nop = (hv) => {
+      const box = $('.bai-lam'); if (!box || $('.nop-bai', box)) return;
+      const ta = $('textarea', box), url = el('input', { type: 'url', id: 'nop-link', placeholder: 'https://', maxLength: 300 });
+      const b = el('button', { className: 'btn', type: 'button', textContent: 'Nộp bài để tôi chấm' });
+      const st = el('p', { className: 'lf-status' }); st.setAttribute('role', 'status'); st.setAttribute('aria-live', 'polite');
+      const old = read()[`${slug}:nop`]; if (old) { st.textContent = `Bạn đã nộp bài này ngày ${new Date(old.at).toLocaleDateString('vi-VN')}. Có thể sửa và nộp lại.`; b.textContent = 'Nộp lại'; }
+      box.append(el('div', { className: 'nop-bai' }, el('label', { htmlFor: 'nop-link', textContent: 'Link website hoặc file bài làm (nếu có)' }), url, b, st));
+      b.addEventListener('click', async () => {
+        const d = read(), q = d[`${slug}:q`], say = (m, c) => { st.textContent = m; st.className = 'lf-status' + (c ? ' ' + c : ''); };
+        if (!q) return say('Bạn làm xong phần trắc nghiệm ở trên trước, rồi nộp bài.', 'err');
+        if (ta.value.trim().length < 80) { ta.focus(); return say('Bài làm còn ngắn. Viết ít nhất vài câu để tôi có cái chấm.', 'err'); }
+        if (url.value && !/^https?:\/\/\S+\.\S+/.test(url.value.trim())) { url.focus(); return say('Link cần bắt đầu bằng http:// hoặc https://', 'err'); }
+        const k = BAI.indexOf(slug) + 1, lan = (d[`${slug}:nop`] ? d[`${slug}:nop`].lan : 0) + 1, viec = $$('.tasks input');
+        b.disabled = true; say('Đang gửi…');
+        try {
+          await send(hv, `Học SEO: nộp bài ${k}`, url.value.trim(), `Mã học viên: ${hv.ma} | Bài ${k} | Nộp lần ${lan}\nTrắc nghiệm bài này: ${q.ok}/${q.n}\nTổng trắc nghiệm: ${tongTracNghiem(d)}/${BAI.length * 3} câu = ${diemTracNghiem(d)}/40 điểm\nĐầu việc đã tick: ${viec.filter((c) => c.checked).length}/${viec.length}\nKết nối việc làm: ${hv.job ? 'CÓ' : 'Không'}\n\nBÀI LÀM:\n${ta.value.trim()}`);
+          save(`${slug}:nop`, { at: new Date().toISOString(), lan });
+          b.textContent = 'Nộp lại'; say('Đã gửi bài. Tôi chấm tay và trả điểm kèm nhận xét qua email của bạn.', 'ok');
+          if (typeof gtag === 'function') gtag('event', 'submit_assignment', { lesson: slug });
+        } catch (err) { say('Chưa gửi được. Bài vẫn còn trên trình duyệt, bạn thử lại sau.', 'err'); }
+        setTimeout(() => { b.disabled = false; }, 8000);
+      });
+    };
+    const mo = (hv) => { khoa.forEach((s) => s.classList.remove('is-locked')); $$('.hv-card, .hv-lock').forEach((e) => e.remove()); nop(hv); };
+    const hv = read().hv;
+    if (hv && hv.ma) nop(hv);
+    else if (khoa.length) {
+      khoa.forEach((s, i) => { s.classList.add('is-locked'); if (i) s.append(el('p', { className: 'hv-lock note', textContent: 'Mở sau khi bạn đăng ký ở phần trắc nghiệm.' })); });
+      khoa[0].append(el('div', { className: 'hv-card' }, el('h3', { textContent: 'Đăng ký một lần để làm bài và được chấm điểm' }), el('p', { textContent: 'Miễn phí. Bạn làm trắc nghiệm có điểm ngay, nộp bài tập để tôi chấm tay và nhận xét.' }), regForm((h) => { mo(h); khoa[0].scrollIntoView({ block: 'start' }); })));
+    }
+  }
+
+  const bang = $('#bang-diem');
+  if (bang) {
+    const ve = () => {
+      const d = read(), hv = d.hv; bang.textContent = '';
+      if (!hv || !hv.ma) { bang.append(regForm(ve)); return; }
+      const lam = BAI.filter((b) => d[`${b}:q`]).length, nopN = BAI.filter((b) => d[`${b}:nop`]).length, sau = BAI.find((b) => !d[`${b}:nop`]);
+      bang.append(el('p', {}, el('strong', { textContent: `Chào ${hv.name}. Mã học viên của bạn: ${hv.ma}` })),
+        el('dl', { className: 'facts' }, ...[['Trắc nghiệm', `${diemTracNghiem(d).toLocaleString('vi-VN')}/40 điểm (đã làm ${lam}/${BAI.length} bài)`], ['Bài thực hành', `Đã nộp ${nopN}/${BAI.length} bài, điểm tối đa 60, tôi chấm và trả qua email`]].map(([a, b]) => el('div', {}, el('dt', { textContent: a }), el('dd', { textContent: b })))));
+      if (sau) bang.append(el('p', {}, el('a', { className: 'btn', href: `/hoc-seo/${sau}/`, textContent: nopN || lam ? 'Học tiếp' : 'Vào bài đầu tiên' })));
+    };
+    ve();
+  }
 
   if (slug) {
     const d = read();

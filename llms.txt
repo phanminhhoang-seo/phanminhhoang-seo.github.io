@@ -19,7 +19,7 @@
 - [Khoá học GEO](https://phanminhhoang-seo.github.io/dich-vu/khoa-hoc-geo/): Khoá GEO cơ bản 4 buổi 6.000.000đ; khoá GEO chuyên sâu 9 buổi 15.000.000đ; học online 1 kèm 1 hoặc lớp nhóm (người giới thiệu bạn học lớp nhóm được giảm 20% khoá chuyên sâu, 10% khoá cơ bản). Mentor GEO trực tiếp cho đội ngũ doanh nghiệp tại TP.HCM: liên hệ báo giá. Có case study khoá học xuất hiện trên ChatGPT, Gemini, Perplexity khi hỏi “khoá học geo”.
 
 ## Học SEO miễn phí
-- [Học SEO miễn phí](https://phanminhhoang-seo.github.io/hoc-seo/): 8 bài SEO nền tảng và 2 bài GEO cơ bản, có trắc nghiệm, bài tập và bài làm mẫu. Không cần đăng ký.
+- [Học SEO miễn phí](https://phanminhhoang-seo.github.io/hoc-seo/): Tự học SEO miễn phí bằng tiếng Việt: 12 bài theo lộ trình, trắc nghiệm có điểm, bài tập được chấm tay và cơ hội đánh giá năng lực để kết nối việc làm.
 - [Bài 1: Google tìm, lưu và xếp hạng một trang thế nào](https://phanminhhoang-seo.github.io/hoc-seo/google-hoat-dong-the-nao/): Bài học SEO miễn phí số 1: ba bước crawl, index, xếp hạng và cách tự xác định trang của bạn đang kẹt ở bước nào. Có trắc nghiệm và bài tập.
 - [Bài 2: robots.txt, noindex, canonical, sitemap: dùng cái nào khi nào](https://phanminhhoang-seo.github.io/hoc-seo/crawl-index/): Bài học SEO miễn phí số 2: phân biệt robots.txt, noindex, canonical và sitemap bằng tình huống thật, kèm ô thử robots.txt ngay trên trang.
 - [Bài 3: Ý định tìm kiếm, và vì sao chọn sai loại trang thì khó lên](https://phanminhhoang-seo.github.io/hoc-seo/y-dinh-tim-kiem/): Bài học SEO miễn phí số 3: cách đọc trang kết quả Google để biết người tìm muốn gì và cần làm loại trang nào. Có ví dụ thật và bài tập.
@@ -30,6 +30,8 @@
 - [Bài 8: Đọc Search Console để biết nên làm gì tiếp](https://phanminhhoang-seo.github.io/hoc-seo/doc-search-console/): Bài học SEO miễn phí số 8: đọc lượt nhấp, hiển thị, CTR, vị trí trong Search Console qua số liệu dự án thật và biến thành việc cần làm.
 - [Bài 9: GEO cơ bản: AI chọn nguồn để trả lời như thế nào](https://phanminhhoang-seo.github.io/hoc-seo/ai-chon-nguon/): Bài học GEO cơ bản miễn phí: vì sao ChatGPT, Gemini, Perplexity nhắc thương hiệu này mà bỏ qua thương hiệu kia, và bốn việc nên làm trước.
 - [Bài 10: GEO cơ bản: tự đo xem AI có nhắc tới bạn không](https://phanminhhoang-seo.github.io/hoc-seo/do-thuong-hieu-tren-ai/): Bài học GEO cơ bản miễn phí: tự lập 10 câu hỏi, hỏi ChatGPT, Gemini, Perplexity, ghi kết quả và tính tỷ lệ được nhắc bằng công cụ trên trang.
+- [Bài 11: Phân tích đối thủ trên Google trước khi viết](https://phanminhhoang-seo.github.io/hoc-seo/phan-tich-doi-thu/): Bài học SEO miễn phí số 11: tìm đúng đối thủ trên Google, so sánh trang của họ với trang của bạn và chọn chỗ có thể làm tốt hơn.
+- [Bài 12: Bài cuối khoá: audit nhỏ và kế hoạch SEO 90 ngày](https://phanminhhoang-seo.github.io/hoc-seo/ke-hoach-90-ngay/): Bài cuối khoá Học SEO miễn phí: tự audit 10 điểm trên một website thật, chọn việc ưu tiên, đặt mục tiêu và lập kế hoạch SEO 90 ngày.
 
 ## Công cụ
 - [Tất cả công cụ miễn phí](https://phanminhhoang-seo.github.io/cong-cu/): danh sách công cụ xử lý ảnh và video chạy trên trình duyệt. Bản tiếng Anh: https://phanminhhoang-seo.github.io/en/tools/
