@@ -390,3 +390,14 @@ const PMH_CHAT = true;
     list.append(li);
   }
 })();
+
+// Footer "background reveal": the footer panel is fixed behind the page, so when a keyboard user tabs
+// into a footer link, scroll to the bottom to uncover it (otherwise the focus lands on something hidden).
+(() => {
+  const foot = document.querySelector('.site-footer');
+  if (!foot) return;
+  foot.addEventListener('focusin', () => {
+    const el = document.scrollingElement || document.documentElement;
+    if (el.scrollTop + innerHeight < el.scrollHeight - 2) scrollTo({ top: el.scrollHeight, behavior: 'auto' });
+  });
+})();
