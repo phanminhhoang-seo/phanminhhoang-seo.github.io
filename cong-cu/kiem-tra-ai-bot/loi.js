@@ -17,9 +17,10 @@
     const ld = [...d.querySelectorAll('script[type="application/ld+json"]')].flatMap(x => (x.textContent.match(/"@type"\s*:\s*"([^"]+)"/g) || []).map(y => y.replace(/.*"([^"]+)"$/, '$1')));
     const title = norm((q('title') || {}).textContent), b = d.body || d.documentElement;
     const out = { title, desc: at('meta[name="description" i]', 'content'), canon: at('link[rel="canonical" i]', 'href'), robots: at('meta[name="robots" i]', 'content'), ld: [...new Set(ld)] };
-    b.querySelectorAll('script,style,template,svg,noscript,iframe').forEach(e => e.remove());
+    b.querySelectorAll('script,style,template,svg,noscript,iframe,button,select,dialog,[role=dialog],[id*=cookie i],[class*=cookie i],[class*=consent i],[id*=chat-widget i],[class*=chat-widget i],[class*=chat-box i],[class*=chatbot i]').forEach(e => { if (e !== b) e.remove(); });
+    b.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,td,th,dt,dd,div,section,article,summary,blockquote,figcaption,br,label,a').forEach(e => e.after(' '));
     const blocks = [], seen = new Set();
-    b.querySelectorAll('h1,h2,h3,h4,p,li,td,th,dt,dd,summary,blockquote,figcaption,label,button,a,span,div').forEach(e => {
+    b.querySelectorAll('h1,h2,h3,h4,p,li,td,th,dt,dd,summary,blockquote,figcaption,label,a,span,div').forEach(e => {
       // Chỉ lấy phần chữ nằm ngay trong thẻ hoặc thẻ chữ nhỏ bên trong, tránh đếm trùng khối cha
       if (e.querySelector('h1,h2,h3,h4,p,li,td,dt,dd,div,blockquote,summary')) return;
       const t = norm(e.textContent); if (t.length < 3 || seen.has(t)) return;

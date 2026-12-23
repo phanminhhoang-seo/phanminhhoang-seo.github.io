@@ -22,3 +22,4 @@
 .kt select{min-height:44px;padding:0 12px;font:400 1rem var(--font);border:1px solid #bcc5d1;border-radius:8px;background:var(--surface);color:var(--ink)}
 .box2{background:var(--surface);border-radius:22px;padding:8px clamp(16px,3vw,28px);margin-top:16px}
 .box2 label{display:block;font-weight:600;margin:12px 0 6px}
+#chinh-xac{padding-block:20px;scroll-margin-top:80px}#chinh-xac h2{font-size:1.35rem}#k-bm{cursor:grab}#k-bmt{font-weight:500;color:#8f4300;margin:0}

@@ -13,12 +13,7 @@
     }
     return out;
   }
-  // Jina Reader: engine direct = tải HTML thô, browser = chạy JavaScript như trình duyệt
-  async function full(u) {
-    const why = [];
-    for (const h of [{ 'X-Engine': 'browser' }, { 'X-Timeout': '20' }, {}]) { try { return await get(u, h); } catch (e) { why.push(e.message); if (/quá lượt/.test(e.message)) break; } }
-    throw new Error([...new Set(why)].join(' / '));
-  }
+  // Jina Reader, engine direct: tải HTML thô, không chạy JavaScript, giống phần lớn bot AI
   async function get(u, extra) {
     const c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
     try {
@@ -41,9 +36,9 @@
     const rb = {};
     for (let i = 0; i < list.length; i++) {
       const u = list[i], o = new URL(u).origin; $('k-st').hidden = false; $('k-stt').textContent = 'Đang kiểm tra ' + (i + 1) + '/' + list.length + ': ' + u;
-      const [a, b, r] = await Promise.all([get(u, { 'X-Engine': 'direct' }).catch(x => x), full(u).catch(x => x), rb[o] || (rb[o] = get(o + '/robots.txt', { 'X-Engine': 'direct' }).catch(x => x))]);
+      const [a, r] = await Promise.all([get(u, { 'X-Engine': 'direct' }).catch(x => x), rb[o] || (rb[o] = get(o + '/robots.txt', { 'X-Engine': 'direct' }).catch(x => x))]);
       if (id !== run) return;
-      $('k-out').insertAdjacentHTML('beforeend', card(u, a, b, r));
+      $('k-out').insertAdjacentHTML('beforeend', card(u, a, null, r));
     }
     $('k-st').hidden = true; $('k-go').disabled = false; cmd();
   };
@@ -51,36 +46,56 @@
 
   function rules(r) {
     if (r instanceof Error) return null;
-    const t = new DOMParser().parseFromString(r.html, 'text/html'), x = t.body.textContent;
+    const x = r.text !== undefined ? r.text : new DOMParser().parseFromString(r.html, 'text/html').body.textContent;
     return /404|not found/i.test(r.warn) || !/^\s*(user-agent|allow|disallow|sitemap)\s*:/im.test(x) ? '' : x;
   }
   function card(u, a, b, r) {
     const path = new URL(u).pathname + new URL(u).search, fail = x => x instanceof Error;
-    if (fail(a) && fail(b)) return '<section class="kq"><h2>' + esc(u) + '</h2><p class="vd bad">Không đọc được trang này</p><p>' + esc(a.message) + '</p><p>Có thể website chặn máy tự động, cũng là điều bot AI dễ gặp. Hãy thử phần Kiểm tra tường lửa bên dưới, hoặc dán mã nguồn.</p></section>';
-    const c = AIBot.compare(fail(a) ? '' : a.html, fail(b) ? '' : b.html), http = (/error (\d{3})/i.exec(fail(a) ? a.message : a.warn) || [])[1];
+    if (fail(a)) return '<section class="kq"><h2>' + esc(u) + '</h2><p class="vd bad">Không đọc được trang này</p><p>' + esc(a.message) + '</p><p>Có thể website chặn máy tự động, cũng là điều bot AI dễ gặp. Hãy thử phần Kiểm tra tường lửa bên dưới, hoặc dán mã nguồn.</p></section>';
+    const c = AIBot.compare(a.html, b ? b.html : ''), http = (/error (\d{3})/i.exec(a.warn) || [])[1];
+    const shell = c.a.words < 30 || (c.a.words < 80 && !c.a.h1.length) || (!c.a.h1.length && c.a.words < 200 && /<(div|main|section)[^>]+id=["']?(root|app|__next|__nuxt)["' >]/i.test(a.html));
     const tx = rules(r), can = tx ? AIBot.robots(tx) : () => ({ ok: true, rule: '' });
     const block = AIBot.BOTS.map(x => ({ n: x[0], p: x[1], g: x[2], ...can(x[0], path) })), cite = block.filter(x => !x.ok && x.g !== 't');
-    const v = fail(a) ? ['bad', 'Bản không chạy JavaScript không tải được'] : c.wall ? ['bad', 'Website bắt chạy JavaScript mới cho vào, bot AI sẽ bị chặn'] : http ? ['bad', 'Máy chủ trả mã ' + http + ' cho máy tự động'] : c.pct === null ? ['mid', 'Chỉ đọc được bản chưa chạy JavaScript'] : c.pct >= 90 ? ['ok', 'JavaScript không cản bot AI'] : c.pct >= 50 ? ['mid', 'Bot AI bị mất một phần nội dung'] : ['bad', 'Phần lớn nội dung chỉ hiện khi có JavaScript, bot AI không thấy'];
+    const v = c.wall ? ['bad', 'Website bắt chạy JavaScript mới cho vào, bot AI sẽ bị chặn'] : http ? ['bad', 'Máy chủ trả mã ' + http + ' cho máy tự động'] : c.pct === null ? shell ? ['bad', 'HTML gần như trống, bot AI không thấy nội dung'] : ['ok', 'Bot AI đọc được ' + nf(c.a.words) + ' chữ trên trang này'] : c.pct >= 90 ? ['ok', 'JavaScript không cản bot AI'] : c.pct >= 50 ? ['mid', 'Bot AI bị mất một phần nội dung'] : ['bad', 'Phần lớn nội dung chỉ hiện khi có JavaScript, bot AI không thấy'];
     const no = '<span class="tag bad">Không thấy</span>', cut = s => s.length > 90 ? s.slice(0, 90) + '…' : s;
-    const A = c.a, B = c.b || c.a, row = (n, x, y) => '<tr><th scope="row">' + n + '</th><td>' + (x ? esc(cut(String(x))) : y ? no : '–') + '</td><td>' + (y ? esc(cut(String(y))) : '–') + '</td></tr>';
+    const A = c.a, B = c.b || c.a, row = (n, x, y) => '<tr><th scope="row">' + n + '</th><td>' + (x ? esc(cut(String(x))) : y ? no : 'Không có') + '</td>' + (c.b ? '<td>' + (y ? esc(cut(String(y))) : 'Không có') + '</td>' : '') + '</tr>';
     const noidx = /noindex/i.test(A.robots) ? A.robots : '', jsn = !noidx && /noindex/i.test(B.robots);
     return '<section class="kq"><h2>' + esc(u) + '</h2><p class="vd ' + v[0] + '">' + v[1] + '</p>'
-      + (c.pct !== null && !fail(a) ? '<div class="meter" role="img" aria-label="Bot AI đọc được ' + c.pct + '%"><i class="' + v[0] + '" style="width:' + c.pct + '%"></i></div><p><b>' + c.pct + '%</b> chữ trên trang có sẵn trong HTML. ' + (c.pct >= 90 ? 'ChatGPT, Claude, Perplexity đọc được gần như đủ.' : 'ChatGPT, Claude, Perplexity chỉ thấy phần này. Google chạy được JavaScript nên Gemini, AI Overviews vẫn có thể thấy đủ.') + '</p>' : '')
-      + (fail(b) ? '<p>Không lấy được bản đã chạy JavaScript nên chưa so sánh được: ' + esc(b.message) + '</p><p>HTML có sẵn ' + nf(c.a.words) + ' chữ' + (c.a.words < 80 ? ', rất ít, nhiều khả năng nội dung cần JavaScript mới hiện' : '') + '.</p>' : '')
+      + (c.pct !== null ? '<div class="meter" role="img" aria-label="Bot AI đọc được ' + c.pct + '%"><i class="' + v[0] + '" style="width:' + c.pct + '%"></i></div><p><b>' + c.pct + '%</b> chữ trên trang có sẵn trong HTML. ' + (c.pct >= 90 ? 'ChatGPT, Claude, Perplexity đọc được gần như đủ.' : 'ChatGPT, Claude, Perplexity chỉ thấy phần này. Google chạy được JavaScript nên Gemini, AI Overviews vẫn có thể thấy đủ.') + '</p>' : '')
++ (!c.b ? '<p><b>Phần chữ AI nhận được:</b> ' + (c.a.text ? esc(c.a.text.slice(0, 420)) + (c.a.text.length > 420 ? '…' : '') : 'không có chữ nào') + '</p><p>Mở trang bằng trình duyệt, nếu thấy nhiều nội dung hơn thì phần chênh là do JavaScript. Dùng <a href="#chinh-xac">nút so chính xác</a> để biết thiếu đúng đoạn nào.</p>' : '')
       + (cite.length ? '<p class="note2"><b>robots.txt đang chặn:</b> ' + esc(cite.map(x => x.n).join(', ')) + '. Các bot này quyết định việc được dẫn nguồn.</p>' : '')
       + (noidx ? '<p class="note2"><b>Trang đang noindex</b> (' + esc(noidx) + '), công cụ tìm kiếm sẽ bỏ qua trang này.</p>' : '') + (jsn ? '<p class="note2"><b>JavaScript đang thêm noindex</b> vào trang.</p>' : '')
-      + (c.b ? '<h3>AI thấy gì, người dùng thấy gì</h3><div class="lt"><table><thead><tr><th></th><th scope="col">ChatGPT, Claude, Perplexity</th><th scope="col">Người dùng, Google</th></tr></thead><tbody>'
-        + row('Số chữ', A.words && nf(A.words), B.words && nf(B.words)) + row('Title', A.title, B.title) + row('Mô tả', A.desc, B.desc) + row('H1', A.h1.join(' | '), B.h1.join(' | ')) + row('Số H2', A.h2.length, B.h2.length) + row('Số link', A.links, B.links) + (B.price ? row('Số chỗ ghi giá', A.price, B.price) : '') + row('Schema', A.ld.join(', '), B.ld.join(', ')) + row('Canonical', A.canon, B.canon) + '</tbody></table></div>' : '')
+      + ('<h3>' + (c.b ? 'AI thấy gì, người dùng thấy gì' : 'AI thấy gì') + '</h3><div class="lt"><table><thead><tr><th></th><th scope="col">ChatGPT, Claude, Perplexity</th>' + (c.b ? '<th scope="col">Người dùng, Google</th>' : '') + '</tr></thead><tbody>'
+        + row('Số chữ', A.words && nf(A.words), B.words && nf(B.words)) + row('Title', A.title, B.title) + row('Mô tả', A.desc, B.desc) + row('H1', A.h1.join(' | '), B.h1.join(' | ')) + row('Số H2', A.h2.length, B.h2.length) + row('Số link', A.links, B.links) + (B.price ? row('Số chỗ ghi giá', A.price, B.price) : '') + row('Schema', A.ld.join(', '), B.ld.join(', ')) + row('Canonical', A.canon, B.canon) + '</tbody></table></div>')
       + (c.miss.length ? '<details class="extra"' + (c.pct < 90 ? ' open' : '') + '><summary>Nội dung AI không thấy (' + nf(c.miss.length) + ' đoạn)</summary><ul class="ms">' + c.miss.slice(0, 15).map(m => '<li><span class="tag">' + m.tag.toUpperCase() + '</span> ' + esc(m.t.length > 220 ? m.t.slice(0, 220) + '…' : m.t) + (m.data ? '<small>Có trong dữ liệu script nhưng không nằm trong thẻ chữ</small>' : '') + '</li>').join('') + '</ul></details>' : '')
-      + '<details class="extra"' + (cite.length ? ' open' : '') + '><summary>robots.txt với từng bot</summary>' + (tx === null ? '<p>Không tải được robots.txt.</p>' : tx === '' ? '<p>Không thấy robots.txt hợp lệ, mặc định là mọi bot được vào.</p>' : '') + (tx ? '<div class="lt"><table><thead><tr><th scope="col">Bot</th><th scope="col">Nền tảng</th><th scope="col">Vai trò</th><th scope="col">Với URL này</th></tr></thead><tbody>' + block.map(x => '<tr><td><b>' + x.n + '</b></td><td>' + x.p + '</td><td>' + NH[x.g] + '</td><td><span class="tag ' + (x.ok ? 's' : 'bad') + '">' + (x.ok ? 'Được vào' : 'Bị chặn') + '</span>' + (x.rule ? '<small>' + esc(x.rule) + '</small>' : '') + '</td></tr>').join('') + '</tbody></table></div>' : '') + '</details>' + fix(c, v[0], cite, http) + '</section>';
+      + '<details class="extra"' + (cite.length ? ' open' : '') + '><summary>robots.txt với từng bot</summary>' + (tx === null ? '<p>Không tải được robots.txt.</p>' : tx === '' ? '<p>Không thấy robots.txt hợp lệ, mặc định là mọi bot được vào.</p>' : '') + (tx ? '<div class="lt"><table><thead><tr><th scope="col">Bot</th><th scope="col">Nền tảng</th><th scope="col">Vai trò</th><th scope="col">Với URL này</th></tr></thead><tbody>' + block.map(x => '<tr><td><b>' + x.n + '</b></td><td>' + x.p + '</td><td>' + NH[x.g] + '</td><td><span class="tag ' + (x.ok ? 's' : 'bad') + '">' + (x.ok ? 'Được vào' : 'Bị chặn') + '</span>' + (x.rule ? '<small>' + esc(x.rule) + '</small>' : '') + '</td></tr>').join('') + '</tbody></table></div>' : '') + '</details>' + fix(c, !c.b && shell, cite, http) + '</section>';
   }
-  function fix(c, v, cite, http) {
+  function fix(c, empty, cite, http) {
     const L = [];
+    if (empty && !c.wall && !http) L.push('Trả nội dung chính (H1, mô tả, giá, câu trả lời) ngay trong HTML từ máy chủ, bằng SSR hoặc trang tĩnh.');
     if (c.wall || http) L.push('Trong tường lửa hoặc CDN, cho phép nhóm bot AI đã xác minh. Đừng tắt hết bảo vệ.');
     if (cite.length) L.push('Sửa robots.txt, mở cho ' + cite.map(x => x.n).join(', ') + '.');
     if (!c.wall && !http && c.b && c.pct < 90) { const h = !c.a.h1.length && c.b.h1.length; L.push('Đưa ' + (h ? 'H1, ' : '') + (c.b.price && !c.a.price ? 'giá, ' : '') + 'đoạn mô tả chính và câu trả lời quan trọng vào HTML trả về từ máy chủ (SSR hoặc trang tĩnh).'); if (c.a.links < c.b.links / 2) L.push('Để link nội bộ dạng thẻ a có href ngay trong HTML, nếu không bot khó tìm sang trang khác.'); if (!c.a.ld.length && c.b.ld.length) L.push('Chuyển schema từ JavaScript sang HTML.'); }
     return L.length ? '<h3>Nên sửa</h3><ul>' + L.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
   }
+
+  // ---------- So chính xác: nút đánh dấu gửi hai bản của trang sang đây ----------
+  const HERE = location.origin + location.pathname;
+  $('k-bm').href = 'javascript:' + encodeURIComponent("(async()=>{const w=window.open('" + HERE + "#nhan');if(!w)return alert('Hãy cho phép mở cửa sổ mới rồi bấm lại.');const g=async u=>{try{const r=await fetch(u,{credentials:'omit',cache:'no-store'});return{html:await r.text(),st:r.status}}catch(e){return{err:1}}};const full=document.documentElement.outerHTML,d=Promise.all([g(location.href.split('#')[0]),g('/robots.txt')]);addEventListener('message',async e=>{if(e.source!==w||e.data!=='aibot-san-sang')return;const[a,r]=await d;w.postMessage({aibot:1,url:location.href.split('#')[0],raw:a,full,robots:r},'" + location.origin + "')})})()");
+  $('k-bm').onclick = e => { e.preventDefault(); $('k-bmt').textContent = 'Đừng bấm ở đây. Hãy kéo nút này lên thanh dấu trang, rồi mở website cần kiểm tra và bấm vào dấu trang đó.'; };
+  if (location.hash === '#nhan' && window.opener) {
+    let ok = false; $('k-st').hidden = false; $('k-stt').textContent = 'Đang nhận dữ liệu từ trang cần kiểm tra';
+    const wait = m => { if (!ok) { $('k-st').hidden = true; $('k-err').textContent = m; } };
+    addEventListener('message', e => {
+      const m = e.data; if (ok || !m || m.aibot !== 1 || typeof m.full !== 'string' || !/^https?:\/\//.test(m.url)) return;
+      ok = true; $('k-st').hidden = true; const bad = x => !x || x.err || typeof x.html !== 'string';
+      if (bad(m.raw)) return void ($('k-err').textContent = 'Website không cho tải lại HTML gốc nên không so được.');
+      $('k-url').value = m.url; cmd();
+      $('k-out').innerHTML = card(m.url, { html: m.raw.html, warn: m.raw.st >= 400 ? 'error ' + m.raw.st : '' }, { html: m.full }, bad(m.robots) ? new Error('') : { text: m.robots.st < 400 ? m.robots.html : '', warn: '' });
+      $('k-out').scrollIntoView({ block: 'start' });
+    });
+    opener.postMessage('aibot-san-sang', '*'); setTimeout(() => wait('Không nhận được dữ liệu. Có thể website chặn trao đổi giữa hai cửa sổ, hãy dùng cách nhập URL.'), 25000);
+  } else if (location.hash === '#nhan') $('k-err').textContent = 'Website kia chặn trao đổi giữa hai cửa sổ, hãy dùng cách nhập URL.';
 
   // ---------- Dán mã nguồn ----------
   $('k-src-go').onclick = () => {
