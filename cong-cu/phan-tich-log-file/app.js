@@ -4,32 +4,54 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const G = { u: 'Đọc để trả lời', s: 'Tìm kiếm AI', t: 'Huấn luyện', b: 'Công cụ tìm kiếm' };
   const K = { u: 'AI đang đọc để trả lời', s: 'Trong tầm tìm kiếm AI', t: 'Chỉ bot huấn luyện ghé', b: 'Chỉ Google, Bing ghé', n: 'Chưa bot nào ghé' };
+  const TY = { log: 'Log', map: 'Sitemap', ip: 'Dải IP' };
+  const SV = ['Chưa thấy dấu hiệu bị xâm nhập', 'Có người đang dò tìm lỗ hổng, chưa thấy vào được', 'Có dấu hiệu bị xâm nhập hoặc lộ file, cần kiểm tra ngay'];
   const EK = { nf: 'Không tồn tại', bl: 'Bị chặn', sv: 'Lỗi máy chủ', rd: 'Chuyển hướng' };
   const LV = { 1: 'Làm ngay', 2: 'Làm tiếp', 3: 'Theo dõi' };
-  let files = [], sample = false, R = null, W = null, shown = 100, ip = [];
+  let got = [], sample = false, R = null, W = null, shown = 100;
   const day = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4), when = t => t ? day(t) + t.slice(10) : '';
 
   // ---------- Nhận file ----------
   const box = $('l-tool'), drop = box.querySelector('.drop'), inp = $('l-file');
   inp.disabled = false;
-  inp.onchange = () => { if (inp.files.length) { files = [...inp.files]; sample = false; run(); } inp.value = ''; };
+  inp.onchange = () => { if (inp.files.length) take([...inp.files]); };
+  // Một ô nhận mọi file: tự nhận ra log, sitemap hay danh sách IP
+  async function take(a) {
+    if (sample) { got = []; sample = false; }
+    for (const f of a) {
+      let ty = 'log', text = '';
+      if (f.size < 6e7 && !/\.gz$/i.test(f.name)) {
+        const head = await f.slice(0, 4000).text();
+        if (/<urlset|<sitemapindex|<loc>/i.test(head)) ty = 'map';
+        else if (/^\s*\{/.test(head) && /ipv[46]Prefix|"prefixes"/i.test(head)) ty = 'ip';
+        else { const l = head.split(/\r?\n/).filter(x => x.trim()).slice(0, 20); if (l.length && l.every((x, i) => /^(https?:\/\/|\/)\S*$/i.test(x.trim()) || (i === l.length - 1 && head.length > 3900))) ty = 'map'; }
+        if (ty !== 'log') text = await f.text();
+      }
+      got = got.filter(x => x.name !== f.name); got.push({ name: f.name, ty, file: f, text });
+    }
+    inp.value = ''; chips(); go();
+  }
+  function chips() {
+    $('l-got').hidden = !got.length;
+    $('l-got').innerHTML = got.map((x, i) => '<li><b>' + TY[x.ty] + '</b> ' + esc(x.name) + '<button type="button" data-x="' + i + '" aria-label="Bỏ ' + esc(x.name) + '">×</button></li>').join('');
+  }
+  $('l-got').onclick = e => { const b = e.target.closest('[data-x]'); if (b) { got.splice(+b.dataset.x, 1); chips(); go(); } };
+  function go() {
+    if (got.some(x => x.ty === 'log')) return run();
+    if (W) { W.terminate(); W = null; } $('l-run').hidden = true; $('l-out').hidden = true;
+    $('l-err').textContent = got.length ? 'Đã nhận ' + got.map(x => TY[x.ty].toLowerCase()).join(', ') + '. Thả thêm file log để bắt đầu.' : '';
+  }
   ['dragover', 'dragenter'].forEach(e => drop.addEventListener(e, () => drop.classList.add('over')));
   ['dragleave', 'drop'].forEach(e => drop.addEventListener(e, () => drop.classList.remove('over')));
-  $('l-sample').onclick = () => { files = [new File([demo()], 'log-mau.log')]; sample = true; run(); };
-  $('l-ip').onchange = async function () {
-    const bad = []; ip = [];
-    for (const f of this.files) { const t = await f.text(), r = LogAI.readIpFile(f.name, t); if (r) ip.push({ name: f.name, text: t, bots: r.bots }); else bad.push(f.name); }
-    $('l-ipok').textContent = (ip.length ? 'Đã nhận dải IP của ' + ip.flatMap(x => x.bots).join(', ') + '. ' : '') + (bad.length ? 'Không nhận ra: ' + bad.join(', ') + '. Hãy giữ nguyên tên file gốc.' : '');
-    if (files.length) run();
-  };
-  $('l-mapf').onchange = async function () { if (this.files[0]) { $('l-map').value = await this.files[0].text(); if (files.length) run(); } };
-  $('l-map').onchange = $('l-q').onchange = () => { if (files.length) run(); };
+  $('l-sample').onclick = () => { got = [{ name: 'log-mau.log', ty: 'log', file: new File([demo()], 'log-mau.log') }, { name: 'sitemap-mau.txt', ty: 'map', text: demoMap() }]; sample = true; chips(); run(); };
+  $('l-q').onchange = $('l-fk').onchange = () => { if (got.some(x => x.ty === 'log')) run(); };
 
   function run() {
     if (W) W.terminate();
+    const files = got.filter(x => x.ty === 'log').map(x => x.file), ip = got.filter(x => x.ty === 'ip').map(x => ({ name: x.name, text: x.text }));
     $('l-err').textContent = ''; $('l-run').hidden = false; $('l-prog').value = 0;
     $('l-name').textContent = 'Đang đọc ' + files.map(f => f.name).join(', ');
-    W = new Worker('worker.js?v=1');
+    W = new Worker('worker.js?v=2');
     W.onerror = () => fail('Trình duyệt không chạy được bộ đọc log. Hãy thử bản Chrome, Edge, Firefox hoặc Safari mới hơn.');
     W.onmessage = e => {
       const m = e.data;
@@ -41,39 +63,38 @@
       if (s.noUa === s.lines) return fail('Log này không ghi user agent nên không biết bot nào ghé. Nhờ bên quản trị máy chủ bật định dạng “combined”.');
       R = m.r; draw(m.warn);
     };
-    W.postMessage({ files, sitemap: $('l-map').value || (sample ? demoMap() : ''), opt: { keepQuery: $('l-q').checked, ipFiles: ip } });
+    W.postMessage({ files, sitemap: got.filter(x => x.ty === 'map').map(x => x.text).join('\n'), opt: { keepQuery: $('l-q').checked, keepFake: !$('l-fk').checked, ipFiles: ip, noIp: sample } });
   }
   function fail(t) { $('l-run').hidden = true; $('l-err').textContent = t; $('l-out').hidden = true; }
 
   // ---------- Kết quả ----------
   function draw(warn) {
     const s = R.sum, w = warn.slice(), T = R.tot;
-    const top = R.pages.filter(p => p.u);
-    $('l-h').textContent = !(T.u + T.s + T.t) ? 'Chưa thấy bot AI nào trong log này' : top.length ? 'AI đang đọc ' + nf(top.length) + ' trang để trả lời người dùng' : 'Chưa có trang nào được AI đọc để trả lời';
-    $('l-lead').innerHTML = (sample ? '<b>Đây là dữ liệu mẫu tự tạo của một website nội thất không có thật.</b> ' : '') + 'Đã đọc ' + nf(s.lines) + ' dòng log' + (s.first ? ', từ ' + day(s.first) + ' đến ' + day(s.last) + ' (' + s.span + ' ngày)' : '') + '.';
+    const top = R.pages.filter(p => p.u), now = R.todo.filter(t => t.lv === 1).length;
+    $('l-h').textContent = now ? 'Có ' + now + ' việc nên xử lý ngay' : 'Không thấy việc gấp trong log này';
+    $('l-lead').innerHTML = (sample ? '<b>Đây là dữ liệu mẫu tự tạo của một website nội thất không có thật.</b> ' : '') + 'Đã đọc ' + nf(s.lines) + ' dòng log' + (s.first ? ', từ ' + day(s.first) + ' đến ' + day(s.last) + ' (' + s.span + ' ngày)' : '') + '. AI đang đọc ' + nf(top.length) + ' trang để trả lời. ' + (R.traffic.days.length ? 'Có ' + R.traffic.days.length + ' ngày lượt xem tăng đột biến. ' : '') + SV[R.sec.lv] + '.' + (s.span && !R.sum.site ? ' Thả thêm sitemap vào ô trên để tìm trang bị bỏ sót.' : '');
     if (s.span && s.span < 21) w.push('Log mới có ' + s.span + ' ngày. Nên lấy ít nhất 3 tuần để thấy xu hướng.');
     if (s.bad) w.push(nf(s.bad) + ' dòng không đọc được đã bị bỏ qua.');
     if (s.noUa) w.push(nf(s.noUa) + ' dòng không có user agent đã bị bỏ qua.');
-    if (s.fake) w.push('Đã loại ' + nf(s.fake) + ' lượt mạo danh bot vì IP không nằm trong dải chính thức.');
-    if (s.scan) w.push('Đã loại ' + nf(s.scan) + ' lượt xưng là bot AI nhưng đi dò file nhạy cảm như wp-login.php, .env. Nhiều khả năng là bot giả.');
-    if (!ip.length && T.u + T.s + T.t && !sample) w.push('Chưa đối chiếu IP nên số liệu dựa trên tên bot tự khai. Thêm file dải IP ở phần “Lọc bot giả” để chắc hơn.');
+    if (s.fake) w.push(($('l-fk').checked ? 'Đã loại ' : 'Đang tính cả ') + nf(s.fake) + ' lượt xưng là bot nhưng IP không nằm trong dải chính thức (dải IP ngày ' + LOG_IP.date + ').');
+    if (s.scan) w.push('Đã loại ' + nf(s.scan) + ' lượt xưng là bot nhưng đi dò trang quản trị hoặc file nhạy cảm. Nhiều khả năng là bot giả.');
     $('l-warn').innerHTML = w.map(x => '<li>' + esc(x) + '</li>').join('');
     const D = fillDays(R.days), ck = Object.entries(R.clicks).sort((a, b) => b[1] - a[1]).map(x => x[0] + ' ' + nf(x[1])).join(', ');
     const names = g => R.bots.filter(b => b.g === g && b.n).slice(0, 3).map(b => b.name).join(', ') || 'chưa thấy bot nào';
-    const rows = [['u', 0, 'Đọc để trả lời', names('u')], ['s', 1, 'Tìm kiếm AI', names('s')], ['t', 2, 'Huấn luyện', names('t')], ['n', 4, 'Khách bấm từ AI sang', ck || 'chưa thấy lượt nào']];
+    const rows = [['h', 5, 'Khách xem trang', 'Không tính bot tự khai tên'], ['b', 3, 'Google, Bing thu thập', names('b')], ['u', 0, 'Đọc để trả lời', names('u')], ['s', 1, 'Tìm kiếm AI', names('s')], ['t', 2, 'Huấn luyện', names('t')], ['n', 4, 'Khách bấm từ AI sang', ck || 'chưa thấy lượt nào']];
     $('l-days').innerHTML = rows.map(r => {
       const v = D.map(d => d.v[r[1]]), mx = Math.max(1, ...v), sum = v.reduce((a, b) => a + b, 0);
       return '<div class="day" style="--c:var(--' + r[0] + ')"><div><b>' + nf(sum) + '</b><span>' + r[2] + '</span><small>' + esc(r[3]) + '</small></div><div class="bars" role="img" aria-label="' + r[2] + ' theo ngày, cao nhất ' + nf(mx) + ' lượt">' + D.map((d, i) => '<i style="height:' + (v[i] ? Math.max(3, v[i] / mx * 100) : 0) + '%" title="' + day(d.d) + ': ' + nf(v[i]) + ' lượt"></i>').join('') + '</div></div>';
     }).join('') + (D.length ? '<div class="ax"><span>' + day(D[0].d) + '</span><span>' + day(D[D.length - 1].d) + '</span></div>' : '');
-    $('l-todo').innerHTML = R.todo.map((t, i) => '<li' + (t.list.length ? '' : ' class="solo"') + '><div><span class="lv l' + t.lv + '">' + LV[t.lv] + '</span><h3>' + esc(t.title) + '</h3><p>' + esc(t.why) + '</p><p>' + esc(t.how) + '</p>' + (t.list.length ? '<button type="button" class="linkbtn" data-go="' + i + '">Xem danh sách đầy đủ</button>' : '') + '</div>' + (t.list.length ? '<ul>' + t.list.map(x => '<li>' + esc(x[0]) + '<span>' + esc(x[1]) + '</span></li>').join('') + '</ul>' : '') + '</li>').join('') || '<li class="solo"><p>Chưa đủ dữ liệu để gợi ý việc.</p></li>';
-    $('l-pf').value = $('l-ef').value = ''; $('l-ps').value = '';
-    drawBots(); drawPages(); drawErrs();
+    $('l-todo').innerHTML = R.todo.map((t, i) => '<li data-a="' + t.area + '"' + (t.list.length ? '' : ' class="solo"') + '><div><span class="lv l' + t.lv + '">' + LV[t.lv] + '</span> <span class="tag">' + t.area + '</span><h3>' + esc(t.title) + '</h3><p>' + esc(t.why) + '</p><p>' + esc(t.how) + '</p>' + (t.list.length ? '<button type="button" class="linkbtn" data-go="' + i + '">Xem danh sách đầy đủ</button>' : '') + '</div>' + (t.list.length ? '<ul>' + t.list.map(x => '<li>' + esc(x[0]) + '<span>' + esc(x[1]) + '</span></li>').join('') + '</ul>' : '') + '</li>').join('') || '<li class="solo"><p>Chưa đủ dữ liệu để gợi ý việc.</p></li>';
+    $('l-af').value = $('l-pf').value = $('l-ef').value = ''; $('l-ps').value = '';
+    drawBots(); drawPages(); drawErrs(); drawSpike(); drawSeo(); drawSec();
     $('l-out').hidden = false; tab('viec'); $('l-out').scrollIntoView({ block: 'start' });
   }
   function fillDays(a) {
     if (a.length < 2) return a;
     const m = new Map(a.map(x => [x.d, x.v])), out = [], end = Date.parse(a[a.length - 1].d);
-    for (let t = Date.parse(a[0].d), i = 0; t <= end && i < 400; t += 864e5, i++) { const d = new Date(t).toISOString().slice(0, 10); out.push({ d, v: m.get(d) || [0, 0, 0, 0, 0] }); }
+    for (let t = Date.parse(a[0].d), i = 0; t <= end && i < 400; t += 864e5, i++) { const d = new Date(t).toISOString().slice(0, 10); out.push({ d, v: m.get(d) || [0, 0, 0, 0, 0, 0] }); }
     return out;
   }
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '';
@@ -85,22 +106,51 @@
   }
   function pageRows() {
     const f = $('l-pf').value, q = $('l-ps').value.trim().toLowerCase();
-    return R.pages.filter(p => (!f || (f === 'dn' ? p.a >= 6 && p.z <= p.a / 2 : f === 'c' ? p.c : p.k === f)) && (!q || p.path.toLowerCase().includes(q)));
+    return R.pages.filter(p => (!f || (f === 'dn' ? p.a >= 6 && p.z <= p.a / 2 : f === 'c' ? p.c : f === 'ng' ? p.m && !p.b : f === 'n' ? p.k === 'n' && p.m : p.k === f)) && (!q || p.path.toLowerCase().includes(q)));
   }
   const by = o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0] + ' ' + nf(x[1])).join(', ');
   const tr = p => !p.u ? '' : R.sum.span < 14 ? '' : p.z > p.a * 1.25 ? 'Tăng ' + p.a + ' → ' + p.z : p.z < p.a * .75 ? 'Giảm ' + p.a + ' → ' + p.z : 'Ổn định';
   function drawPages() {
     const a = pageRows();
-    $('l-pages').innerHTML = a.slice(0, shown).map(p => '<tr><td class="p">' + esc(p.path) + '<small>' + esc(by(p.by)) + '</small></td><td><span class="tag ' + p.k + '">' + K[p.k] + '</span></td><td class="r">' + nf(p.u) + '</td><td class="r">' + nf(p.s) + '</td><td class="r">' + nf(p.t) + '</td><td class="r">' + nf(p.b) + '</td><td class="r">' + nf(p.c) + '</td><td class="r">' + tr(p) + '</td></tr>').join('') || '<tr><td colspan="8">Không có trang nào khớp bộ lọc.</td></tr>';
+    $('l-pages').innerHTML = a.slice(0, shown).map(p => '<tr><td class="p">' + esc(p.path) + '<small>' + esc(by(p.by)) + '</small></td><td><span class="tag ' + p.k + '">' + K[p.k] + '</span></td><td class="r">' + nf(p.u) + '</td><td class="r">' + nf(p.s) + '</td><td class="r">' + nf(p.t) + '</td><td class="r">' + nf(p.b) + '</td><td class="r">' + nf(p.h) + '</td><td class="r">' + nf(p.se) + '</td><td class="r">' + nf(p.c) + '</td><td class="r">' + tr(p) + '</td></tr>').join('') || '<tr><td colspan="10">Không có trang nào khớp bộ lọc.</td></tr>';
     $('l-pc').textContent = a.length > shown ? 'Đang hiện ' + shown + ' trong ' + nf(a.length) + ' trang. File Excel có đủ danh sách.' : nf(a.length) + ' trang';
   }
-  const guess = e => e.kind !== 'nf' ? '' : e.old ? 'Cả Google hoặc khách cũng gọi, có thể là URL cũ' : 'Chỉ bot AI gọi, có thể AI tự đoán';
+  const guess = e => e.kind !== 'nf' ? '' : !e.u && !e.s && !e.t ? '' : e.old ? 'Cả Google hoặc khách cũng gọi, có thể là URL cũ' : 'Chỉ bot AI gọi, có thể AI tự đoán';
   function drawErrs() {
-    const f = $('l-ef').value, a = R.errs.filter(e => !f || e.kind === f);
-    $('l-errs').innerHTML = a.slice(0, shown).map(e => '<tr><td class="p">' + esc(e.path) + '<small>' + esc(guess(e)) + '</small></td><td><span class="tag bad">' + e.st + '</span><small>' + EK[e.kind] + '</small></td><td class="r">' + nf(e.u) + '</td><td class="r">' + nf(e.s) + '</td><td class="r">' + nf(e.t) + '</td><td class="p">' + (e.kind === 'nf' ? e.sug ? esc(e.sug) : e.words ? '<small>Chưa có trang. Chủ đề AI tìm: ' + esc(e.words) + '</small>' : '' : '') + '</td><td class="r">' + when(e.last) + '</td></tr>').join('') || '<tr><td colspan="7">Không có lỗi nào khớp bộ lọc.</td></tr>';
+    const f = $('l-ef').value, a = R.errs.filter(e => !f || (f === 'bk' ? e.kind === 'nf' && e.ref.length : e.kind === f));
+    $('l-errs').innerHTML = a.slice(0, shown).map(e => '<tr><td class="p">' + esc(e.path) + '<small>' + esc(guess(e)) + (e.ref.length ? (guess(e) ? '. ' : '') + 'Link từ ' + esc(e.ref.map(x => x[0]).slice(0, 2).join(', ')) : '') + '</small></td><td><span class="tag bad">' + e.st + '</span><small>' + EK[e.kind] + '</small></td><td class="r">' + nf(e.u) + '</td><td class="r">' + nf(e.s) + '</td><td class="r">' + nf(e.t) + '</td><td class="r">' + nf(e.b) + '</td><td class="r">' + nf(e.h) + '</td><td class="p">' + (e.kind === 'nf' ? e.sug ? esc(e.sug) : e.words ? '<small>Chưa có trang. Chủ đề: ' + esc(e.words) + '</small>' : '' : '') + '</td><td class="r">' + when(e.last) + '</td></tr>').join('') || '<tr><td colspan="9">Không có lỗi nào khớp bộ lọc.</td></tr>';
     $('l-ec').textContent = a.length > shown ? 'Đang hiện ' + shown + ' trong ' + nf(a.length) + ' URL. File Excel có đủ danh sách.' : nf(a.length) + ' URL';
     $('l-301').hidden = !R.errs.some(e => e.sug);
   }
+  // ---------- Tăng đột biến ----------
+  const tb = (h, rows, empty) => '<div class="lt" role="region" tabindex="0"><table><thead><tr>' + h.map(x => '<th scope="col"' + (x[0] === '>' ? ' class="r">' + x.slice(1) : '>' + x) + '</th>').join('') + '</tr></thead><tbody>' + (rows.length ? rows.map(r => '<tr>' + r.map((c, i) => '<td class="' + (i ? h[i][0] === '>' ? 'r' : 'x' : 'p') + '">' + c + '</td>').join('') + '</tr>').join('') : '<tr><td colspan="' + h.length + '">' + empty + '</td></tr>') + '</tbody></table></div>';
+  const mini = (t, a) => '<div><h4>' + t + '</h4><ul>' + (a.length ? a.map(x => '<li>' + esc(x[0]) + '<span>' + nf(x[1]) + ' lượt' + (x[2] === undefined ? '' : ', ngày thường ' + nf(x[2])) + '</span></li>').join('') : '<li><span>Không có</span></li>') + '</ul></div>';
+  const lv2 = s => s.a + s.z < 10 || R.sum.span < 14 ? '' : s.z > s.a * 1.25 ? 'Tăng' : s.z < s.a * .75 ? 'Giảm' : 'Ổn định';
+  function drawSpike() {
+    const V = R.traffic;
+    $('l-tang').innerHTML = '<h3>Ngày tăng đột biến</h3>' + (V.days.length ? V.days.map(d => '<div class="spike"><p><b>' + day(d.d) + '</b> ' + nf(d.v) + ' lượt xem, ngày thường khoảng ' + nf(d.base) + '. <span class="tag ' + (d.bot ? 'bad' : 'u') + '">' + (d.bot ? 'Nghi lượt ảo' : 'Giống khách thật') + '</span></p><p class="cnt">' + (d.proxy ? 'Log ghi IP của CDN nên không đánh giá được theo IP.' : nf(d.ips) + ' IP. IP nhiều nhất (' + esc(d.ip) + ') chiếm ' + Math.round(d.share * 100) + '%, 5 IP đầu chiếm ' + Math.round(d.top5 * 100) + '%.') + '</p><div class="tri">' + mini('Trang tăng', d.pages) + mini('Nguồn tăng', d.srcs) + mini('Link giới thiệu', d.links) + '</div></div>').join('') : '<p>' + (R.sum.span < 7 ? 'Cần log từ 7 ngày trở lên để so sánh.' : 'Không có ngày nào gấp đôi mức thường. Mức thường là ' + nf(V.med) + ' lượt mỗi ngày.') + '</p>')
+      + '<h3>Trang tăng bất thường</h3>' + tb(['Trang', 'Ngày cao nhất', '>Lượt', '>Ngày thường', 'Đến từ'], V.pages.slice(0, 50).map(p => [esc(p.path), day(p.d), nf(p.v), nf(p.base), esc(p.src.map(x => x[0] + ' ' + nf(x[1])).join(', ')) + (p.links.length ? '<small>' + esc(p.links.map(x => x[0]).join(', ')) + '</small>' : '')]), 'Không có trang nào tăng bất thường.')
+      + '<h3>Nguồn truy cập</h3>' + tb(['Nguồn', '>Lượt', '>Nửa đầu', '>Nửa sau', 'Xu hướng', 'Trang nhận nhiều nhất'], V.src.map(s => [esc(s.name), nf(s.n), nf(s.a), nf(s.z), lv2(s), esc(s.top[0]) + '<small>' + nf(s.top[1]) + ' lượt</small>']), 'Log không ghi nguồn truy cập.')
+      + '<h3>Link từ website khác</h3>' + tb(['Trang đặt link', 'Trỏ về', '>Lượt'], V.links.slice(0, 50).map(l => [esc(l.from), esc(l.to), nf(l.n)]), 'Chưa thấy lượt nào từ website khác.');
+  }
+  // ---------- SEO ----------
+  const GK = [['ok', 'Trang bình thường'], ['pa', 'URL có tham số'], ['r3', 'Chuyển hướng'], ['e4', 'Lỗi 4xx'], ['e5', 'Lỗi 5xx'], ['as', 'Ảnh, CSS, JS'], ['ot', 'robots.txt, sitemap']];
+  function drawSeo() {
+    const Q = R.seo, m = Math.max(1, ...Object.values(Q.kind));
+    $('l-seo').innerHTML = '<h3>Googlebot dành lượt cho đâu?</h3>' + (Q.n ? '<p>' + nf(Q.n) + ' lượt trong kỳ' + (R.sum.span >= 14 ? ', nửa đầu ' + nf(Q.a) + ', nửa sau ' + nf(Q.z) : '') + '.</p><div class="hb">' + GK.filter(k => Q.kind[k[0]]).map(k => '<div><span>' + k[1] + '</span><i class="' + (/pa|r3|e4|e5/.test(k[0]) ? 'w' : '') + '" style="width:' + Q.kind[k[0]] / m * 100 + '%"></i><b>' + nf(Q.kind[k[0]]) + ' (' + pct(Q.kind[k[0]], Q.n) + ')</b></div>').join('') + '</div><p class="cnt">Màu cam là lượt Googlebot dùng cho URL không giúp gì cho thứ hạng.</p>' : '<p>Không thấy Googlebot trong log. Nếu website dùng CDN, hãy lấy log ở CDN.</p>')
+      + (Q.par.length ? '<p><b>Tham số Googlebot hay vào:</b> ' + esc(Q.par.map(x => x[0] + ' (' + nf(x[1]) + ')').join(', ')) + '</p>' : '')
+      + (Q.sm ? '<p><b>Sitemap:</b> ' + nf(Q.no) + ' trong ' + nf(Q.sm) + ' URL chưa được Google, Bing ghé.</p>' : '<p>Thả sitemap vào ô chọn file để biết URL nào chưa được ghé.</p>')
+      + '<h3>Theo thư mục</h3>' + tb(['Thư mục', '>Số trang', '>Google, Bing ghé', '>Bot dẫn nguồn ghé', '>Khách', '>Khách từ tìm kiếm'], Q.dirs.map(d => [esc(d.dir), nf(d.pages), nf(d.g), nf(d.ai), nf(d.h), nf(d.se)]), 'Chưa có dữ liệu.');
+  }
+  // ---------- An ninh ----------
+  function drawSec() {
+    const X = R.sec;
+    $('l-an').innerHTML = '<p class="sv s' + X.lv + '">' + SV[X.lv] + '</p><p>Log chỉ cho thấy dấu hiệu, không chứng minh website đã bị hack. Website nào cũng bị quét mỗi ngày, đáng lo là khi có lượt “mở được”.</p>' + (X.proxy ? '<p>Log đang ghi IP của CDN hoặc mạng nội bộ, nên bảng IP có thể gộp nhiều người vào một dòng.</p>' : '')
+      + tb(['Kiểu dò', '>Lượt', '>Số IP', '>Mở được', 'Gần nhất'], X.cats.map(c => ['<b>' + c.name + '</b><small>' + c.note + '</small>', nf(c.n), nf(c.ips), /file|shell|spam/.test(c.k) ? (c.ok ? '<span class="tag bad">' + nf(c.ok) + '</span>' : '0') : '–', when(c.last)]), 'Không thấy lượt dò quét nào.')
+      + X.cats.map(c => '<details class="extra"' + (c.ok ? ' open' : '') + '><summary>' + c.name + ': URL cụ thể</summary>' + tb(['URL', '>Lượt', '>Mở được', 'Mã trả về'], c.urls.slice(0, 20).map(u => [esc(u.url), nf(u.n), u.ok ? '<span class="tag bad">' + nf(u.ok) + '</span>' : '0', esc(u.st)]), '') + '</details>').join('')
+      + '<h3>IP đáng chú ý</h3>' + tb(['IP', '>Lượt dò', '>Lần thử đăng nhập', '>Tổng lượt', 'Dấu hiệu', 'Gần nhất'], X.ips.slice(0, 50).map(i => [esc(i.ip) + '<small>' + esc(i.ua) + '</small>', nf(i.atk), nf(i.post), nf(i.all), (i.in && !i.proxy ? '<span class="tag bad">Có thể đã vào được</span>' : '') + (i.kind ? '<small>' + esc(i.kind) + '</small>' : '<small>Gọi rất nhiều lượt</small>'), when(i.last)]), 'Không có IP nào đáng chú ý.');
+  }
+  $('l-af').onchange = function () { document.querySelectorAll('#l-todo>li').forEach(l => { l.hidden = !!this.value && l.dataset.a !== this.value; }); };
   $('l-pf').onchange = $('l-ps').oninput = drawPages; $('l-ef').onchange = drawErrs;
 
   const TB = [...document.querySelectorAll('.tabs button')];
@@ -120,13 +170,17 @@
   // ---------- Xuất Excel ----------
   $('l-xlsx').onclick = () => {
     const S = [
-      ['Việc cần làm', [16, 44, 60, 70, 60], [['Ưu tiên', 'Việc', 'Căn cứ từ log', 'Cách làm', 'Ví dụ URL']].concat(R.todo.map(t => [LV[t.lv], t.title, t.why, t.how, t.list.map(x => x[0] + ' (' + x[1] + ')').join('\n')]))],
-      ['Trang', [60, 26, 14, 14, 14, 18, 16, 18, 40, 18], [['Trang', 'Tình trạng', G.u, G.s, G.t, G.b, 'Khách bấm từ AI', 'Nửa đầu → nửa sau', 'Bot ghé', 'Bot AI ghé gần nhất']].concat(R.pages.map(p => [p.path, K[p.k], p.u, p.s, p.t, p.b, p.c, tr(p), by(p.by), when(p.last)]))],
-      ['Lỗi và URL lạ', [60, 10, 18, 14, 14, 14, 60, 36, 46, 18], [['URL', 'Mã', 'Loại', G.u, G.s, G.t, 'Gợi ý trỏ về', 'Chủ đề AI tìm', 'Nhận định', 'Gần nhất']].concat(R.errs.map(e => [e.path, e.st, EK[e.kind], e.u, e.s, e.t, e.sug, e.words, guess(e), when(e.last)]))],
+      ['Việc cần làm', [16, 12, 44, 60, 70, 60], [['Ưu tiên', 'Mảng', 'Việc', 'Căn cứ từ log', 'Cách làm', 'Ví dụ URL']].concat(R.todo.map(t => [LV[t.lv], t.area, t.title, t.why, t.how, t.list.map(x => x[0] + ' (' + x[1] + ')').join('\n')]))],
+      ['Trang', [60, 26, 14, 14, 14, 18, 12, 18, 16, 18, 40, 18], [['Trang', 'Tình trạng', G.u, G.s, G.t, G.b, 'Khách', 'Khách từ tìm kiếm', 'Khách bấm từ AI', 'Nửa đầu → nửa sau', 'Bot ghé', 'Bot AI ghé gần nhất']].concat(R.pages.map(p => [p.path, K[p.k], p.u, p.s, p.t, p.b, p.h, p.se, p.c, tr(p), by(p.by), when(p.last)]))],
+      ['Lỗi và URL lạ', [60, 10, 18, 14, 14, 14, 16, 12, 60, 36, 46, 60, 18], [['URL', 'Mã', 'Loại', G.u, G.s, G.t, G.b, 'Khách', 'Gợi ý trỏ về', 'Chủ đề', 'Nhận định', 'Link từ website khác', 'Gần nhất']].concat(R.errs.map(e => [e.path, e.st, EK[e.kind], e.u, e.s, e.t, e.b, e.h, e.sug, e.words, guess(e), e.ref.map(x => x[0]).join('\n'), when(e.last)]))],
       ['Bot', [24, 16, 20, 10, 10, 12, 14, 10, 10, 16, 24, 18, 70], [['Bot', 'Công ty', 'Nhóm', 'Lượt', 'Số trang', 'Thành công', 'Chuyển hướng', 'Lỗi 4xx', 'Lỗi 5xx', 'Đọc robots.txt', 'Đối chiếu IP', 'Gần nhất', 'Vai trò']].concat(R.bots.map(b => [b.name, b.org, G[b.g], b.n, b.pages, b.ok, b.r3, b.e4, b.e5, b.robots, ver(b), when(b.last), b.note]))],
-      ['Theo ngày', [14, 16, 16, 16, 18, 20], [['Ngày', G.u, G.s, G.t, G.b, 'Khách bấm từ AI']].concat(fillDays(R.days).map(d => [day(d.d)].concat(d.v)))]
+      ['Tăng đột biến', [14, 50, 14, 14, 50, 60], [['Ngày', 'Trang', 'Lượt', 'Ngày thường', 'Nguồn', 'Link giới thiệu']].concat(R.traffic.days.map(d => [day(d.d), 'CẢ WEBSITE' + (d.bot ? ' (nghi lượt ảo)' : ''), d.v, d.base, d.srcs.map(x => x[0] + ' ' + x[1]).join(', '), d.links.map(x => x[0]).join('\n')]), R.traffic.pages.map(p => [day(p.d), p.path, p.v, p.base, p.src.map(x => x[0] + ' ' + x[1]).join(', '), p.links.map(x => x[0]).join('\n')]))],
+      ['Nguồn truy cập', [50, 60, 12, 12, 12], [['Nguồn hoặc trang đặt link', 'Trang nhận', 'Lượt', 'Nửa đầu', 'Nửa sau']].concat(R.traffic.src.map(s => [s.name, s.top[0], s.n, s.a, s.z]), R.traffic.links.map(l => [l.from, l.to, l.n, '', '']))],
+      ['An ninh', [34, 70, 12, 12, 24, 18], [['Kiểu dò', 'URL hoặc IP', 'Lượt', 'Mở được', 'Mã trả về, dấu hiệu', 'Gần nhất']].concat(R.sec.cats.flatMap(c => c.urls.map(u => [c.name, u.url, u.n, u.ok, u.st, when(c.last)])), R.sec.ips.map(i => ['IP đáng chú ý', i.ip, i.atk, '', (i.in && !i.proxy ? 'Có thể đã vào được. ' : '') + i.kind, when(i.last)]))],
+      ['SEO theo thư mục', [40, 12, 18, 18, 12, 18], [['Thư mục', 'Số trang', 'Google, Bing ghé', 'Bot dẫn nguồn ghé', 'Khách', 'Khách từ tìm kiếm']].concat(R.seo.dirs.map(d => [d.dir, d.pages, d.g, d.ai, d.h, d.se]))],
+      ['Theo ngày', [14, 16, 16, 16, 18, 20, 16], [['Ngày', G.u, G.s, G.t, G.b, 'Khách bấm từ AI', 'Khách xem trang']].concat(fillDays(R.days).map(d => [day(d.d)].concat(d.v)))]
     ];
-    const a = document.createElement('a'); a.href = URL.createObjectURL(xlsx(S)); a.download = (sample ? 'mau-' : '') + 'phan-tich-log-bot-ai' + (R.sum.last ? '-' + R.sum.last.slice(0, 10) : '') + '.xlsx';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(xlsx(S)); a.download = (sample ? 'mau-' : '') + 'phan-tich-log' + (R.sum.last ? '-' + R.sum.last.slice(0, 10) : '') + '.xlsx';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
   function xlsx(S) {
@@ -166,7 +220,8 @@
     const uw = [2, 3, 1, 1, 0, 9, 11, 14, 8, 5, 2, 0, 0, 0];
     for (let d = 0; d < 28; d++) {
       const dt = new Date(Date.UTC(2026, 10, 23 + d)), ds = String(dt.getUTCDate()).padStart(2, '0') + '/' + M[dt.getUTCMonth() - 10] + '/2026';
-      const add = (ua, p, s, ref) => out.push('203.0.113.' + (1 + Math.floor(rnd() * 250)) + ' - - [' + ds + ':' + String(Math.floor(rnd() * 24)).padStart(2, '0') + ':' + String(Math.floor(rnd() * 60)).padStart(2, '0') + ':00 +0700] "GET ' + p + ' HTTP/1.1" ' + s + ' 18234 "' + (ref || '-') + '" "' + ua + '"');
+      const IP = { 'ChatGPT-User': '4.151.71.180', 'OAI-SearchBot': '13.66.216.180', GPTBot: '4.227.36.9', ClaudeBot: '34.153.21.190', 'Claude-User': '34.153.21.190', 'Claude-SearchBot': '34.153.21.190', 'Perplexity-User': '18.97.43.81', PerplexityBot: '3.41.218.161', Googlebot: '66.249.66.12' };
+      const add = (ua, p, s, ref, ip, mt) => out.push((ip || IP[(/; ([\w-]+)\//.exec(ua) || [])[1]] || '203.0.113.' + (1 + Math.floor(rnd() * 250))) + ' - - [' + ds + ':' + String(Math.floor(rnd() * 24)).padStart(2, '0') + ':' + String(Math.floor(rnd() * 60)).padStart(2, '0') + ':00 +0700] "' + (mt || 'GET') + ' ' + p + ' HTTP/1.1" ' + s + ' 18234 "' + (ref || '-') + '" "' + ua + '"');
       DP.forEach((p, i) => {
         const w = uw[i] * (i === 9 ? (d < 14 ? 1.7 : .3) : .6 + d / 35);
         for (const b of [['ChatGPT-User', .11], ['Perplexity-User', .03], ['Claude-User', .02]]) for (let k = 0; k < 3; k++) if (rnd() < w * b[1]) add(c(b[0]), p, 200);
@@ -184,6 +239,14 @@
       if (rnd() < .35) add(c('Claude-User'), '/bang-gia-sofa/', 403);
       if (rnd() < .3) add(c('PerplexityBot'), '/giuong-go-soi/', 503);
       if (rnd() < .4) add(c('OAI-SearchBot'), '/sofa-da', 301);
+      const GB = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', OW = 'https://noithat-mau.example/';
+      add(H, '/style.css', 200, OW); add(H, '/logo.webp', 200, OW);
+      for (let k = 0; k < 4; k++) add(GB, '/sofa-vai/?mau=' + k + '&sapxep=gia', 200);
+      if (d % 3 === 0) { add(GB, '/ghe-thu-gian-cu/', 404); add(H, '/catalogue-2025/', 404, 'https://tapchi-nha-dep.example/goi-y-sofa/'); }
+      if (d === 18) for (let k = 0; k < 240; k++) add(H, '/blog/kich-thuoc-ban-an-6-nguoi/', 200, k % 4 ? 'https://dien-dan-nha.example/chu-de/ban-an-may-nguoi/' : 'https://www.facebook.com/');
+      if (d === 24) for (let k = 0; k < 260; k++) add(H, '/bang-gia-sofa/', 200, '-', '198.51.100.' + (7 + k % 2));
+      for (const s of ['/.env', '/wp-config.php.bak', '/wp-content/uploads/2024/x.php', '/?id=1%20UNION%20SELECT%201,2']) if (rnd() < .5) add('Mozilla/5.0', s, 404, '-', '198.51.100.44');
+      if (d === 21) { add('Mozilla/5.0', '/backup.zip', 200, '-', '198.51.100.44'); for (let k = 0; k < 35; k++) add('Mozilla/5.0', '/wp-login.php', 200, '-', '198.51.100.90', 'POST'); }
     }
     return out.join('\n');
   }

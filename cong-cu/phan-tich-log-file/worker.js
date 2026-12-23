@@ -1,4 +1,4 @@
-importScripts('loi.js?v=1');
+importScripts('ip.js?v=1', 'loi.js?v=2');
 self.onmessage = async function (ev) {
   const { files, opt, sitemap } = ev.data, warn = [];
   try {
