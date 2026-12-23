@@ -88,8 +88,21 @@
     }).join('') + (D.length ? '<div class="ax"><span>' + day(D[0].d) + '</span><span>' + day(D[D.length - 1].d) + '</span></div>' : '');
     $('l-todo').innerHTML = R.todo.map((t, i) => '<li data-a="' + t.area + '"' + (t.list.length ? '' : ' class="solo"') + '><div><span class="lv l' + t.lv + '">' + LV[t.lv] + '</span> <span class="tag">' + t.area + '</span><h3>' + esc(t.title) + '</h3><p>' + esc(t.why) + '</p><p>' + esc(t.how) + '</p>' + (t.list.length ? '<button type="button" class="linkbtn" data-go="' + i + '">Xem danh sách đầy đủ</button>' : '') + '</div>' + (t.list.length ? '<ul>' + t.list.map(x => '<li>' + esc(x[0]) + '<span>' + esc(x[1]) + '</span></li>').join('') + '</ul>' : '') + '</li>').join('') || '<li class="solo"><p>Chưa đủ dữ liệu để gợi ý việc.</p></li>';
     $('l-af').value = $('l-pf').value = $('l-ef').value = ''; $('l-ps').value = '';
-    drawBots(); drawPages(); drawErrs(); drawSpike(); drawSeo(); drawSec();
+    drawBots(); drawPages(); drawErrs(); drawSpike(); drawSeo(); drawSec(); drawPlat();
     $('l-out').hidden = false; tab('viec'); $('l-out').scrollIntoView({ block: 'start' });
+  }
+  // Mỗi nền tảng: [tên, công ty, tên nguồn khách bấm, ghi chú]
+  const PL = [
+    ['ChatGPT', 'OpenAI', 'ChatGPT', ''],
+    ['Gemini, AI Overviews', 'Google', 'Gemini', 'Lấy dữ liệu từ kho tìm kiếm của Google nên xem ở cột Googlebot. Khách bấm từ AI Overviews nằm chung với khách từ Google'],
+    ['Claude', 'Anthropic', 'Claude', ''],
+    ['Perplexity', 'Perplexity', 'Perplexity', ''],
+    ['Copilot', 'Microsoft', 'Copilot', 'Lấy dữ liệu từ Bing nên xem ở cột Bingbot'],
+    ['Meta AI', 'Meta', 'Meta AI', ''], ['Mistral', 'Mistral', 'Mistral', ''], ['Grok', 'xAI', 'Grok', ''], ['DeepSeek', 'DeepSeek', 'DeepSeek', ''], ['Kimi', 'Moonshot AI', '', '']
+  ];
+  function drawPlat() {
+    const rows = PL.map((p, i) => { const s = { u: 0, s: 0, t: 0, b: 0, o: 0 }; R.bots.forEach(b => { if (b.org === p[1]) s[b.g] += b.n; }); return { p, s, c: R.clicks[p[2]] || 0, i }; }).filter(x => x.i < 5 || x.s.u + x.s.s + x.s.t + x.c);
+    $('l-plat').innerHTML = tb(['Nền tảng', '>Đọc để trả lời', '>Tìm kiếm AI', '>Huấn luyện', '>Googlebot, Bingbot', '>Khách bấm sang'], rows.map(x => { const own = x.p[1] === 'Google' || x.p[1] === 'Microsoft'; return [esc(x.p[0]) + (x.p[3] ? '<small>' + x.p[3] + '</small>' : ''), nf(x.s.u), own ? '–' : nf(x.s.s), own ? '–' : nf(x.s.t), own ? nf(x.s.b) : '–', nf(x.c)]; }), '');
   }
   function fillDays(a) {
     if (a.length < 2) return a;
@@ -171,6 +184,7 @@
   $('l-xlsx').onclick = () => {
     const S = [
       ['Việc cần làm', [16, 12, 44, 60, 70, 60], [['Ưu tiên', 'Mảng', 'Việc', 'Căn cứ từ log', 'Cách làm', 'Ví dụ URL']].concat(R.todo.map(t => [LV[t.lv], t.area, t.title, t.why, t.how, t.list.map(x => x[0] + ' (' + x[1] + ')').join('\n')]))],
+      ['Nền tảng AI', [26, 16, 16, 16, 20, 18], [['Nền tảng', G.u, G.s, G.t, 'Googlebot, Bingbot', 'Khách bấm sang']].concat(PL.map(p => { const n = g => R.bots.filter(b => b.org === p[1] && b.g === g).reduce((a, b) => a + b.n, 0); return [p[0], n('u'), n('s'), n('t'), n('b'), R.clicks[p[2]] || 0]; }))],
       ['Trang', [60, 26, 14, 14, 14, 18, 12, 18, 16, 18, 40, 18], [['Trang', 'Tình trạng', G.u, G.s, G.t, G.b, 'Khách', 'Khách từ tìm kiếm', 'Khách bấm từ AI', 'Nửa đầu → nửa sau', 'Bot ghé', 'Bot AI ghé gần nhất']].concat(R.pages.map(p => [p.path, K[p.k], p.u, p.s, p.t, p.b, p.h, p.se, p.c, tr(p), by(p.by), when(p.last)]))],
       ['Lỗi và URL lạ', [60, 10, 18, 14, 14, 14, 16, 12, 60, 36, 46, 60, 18], [['URL', 'Mã', 'Loại', G.u, G.s, G.t, G.b, 'Khách', 'Gợi ý trỏ về', 'Chủ đề', 'Nhận định', 'Link từ website khác', 'Gần nhất']].concat(R.errs.map(e => [e.path, e.st, EK[e.kind], e.u, e.s, e.t, e.b, e.h, e.sug, e.words, guess(e), e.ref.map(x => x[0]).join('\n'), when(e.last)]))],
       ['Bot', [24, 16, 20, 10, 10, 12, 14, 10, 10, 16, 24, 18, 70], [['Bot', 'Công ty', 'Nhóm', 'Lượt', 'Số trang', 'Thành công', 'Chuyển hướng', 'Lỗi 4xx', 'Lỗi 5xx', 'Đọc robots.txt', 'Đối chiếu IP', 'Gần nhất', 'Vai trò']].concat(R.bots.map(b => [b.name, b.org, G[b.g], b.n, b.pages, b.ok, b.r3, b.e4, b.e5, b.robots, ver(b), when(b.last), b.note]))],
@@ -231,6 +245,9 @@
         for (let k = 0; k < 6; k++) add(H, p, 200, rnd() < .5 ? 'https://www.google.com/' : '-');
         if (rnd() < uw[i] * .03) add(H, p + '?utm_source=chatgpt.com', 200, 'https://chatgpt.com/');
         if (rnd() < uw[i] * .008) add(H, p, 200, 'https://www.perplexity.ai/');
+        if (rnd() < uw[i] * .012) add(H, p, 200, 'https://gemini.google.com/');
+        if (rnd() < uw[i] * .01) add(c('Google-Agent'), p, 200);
+        if (rnd() < .35) add(c('bingbot'), p, 200, '-', '13.66.139.7');
       });
       if (rnd() < .5) add(c('ChatGPT-User'), '/blog/sofa-da-that-va-da-cong-nghiep-loai-nao-tot/', 404);
       if (rnd() < .3) add(c('ChatGPT-User'), '/bang-gia-sofa-da/', 404);

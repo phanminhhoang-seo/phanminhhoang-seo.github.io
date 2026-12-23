@@ -78,3 +78,4 @@
 @media(max-width:600px){.hb div{grid-template-columns:104px minmax(0,1fr) 92px;gap:8px;font-size:.87rem}}
 @media(min-width:760px){.tri{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .lt .x{min-width:130px;overflow-wrap:anywhere}.lt .x:last-child{min-width:230px}
+#l-out>h3{margin:0 0 10px}.plat{margin-bottom:28px}
