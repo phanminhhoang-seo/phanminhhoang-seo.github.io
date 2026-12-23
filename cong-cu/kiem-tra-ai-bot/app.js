@@ -14,10 +14,15 @@
     return out;
   }
   // Jina Reader: engine direct = tải HTML thô, browser = chạy JavaScript như trình duyệt
-  async function get(u, engine) {
+  async function full(u) {
+    const why = [];
+    for (const h of [{ 'X-Engine': 'browser' }, { 'X-Timeout': '20' }, {}]) { try { return await get(u, h); } catch (e) { why.push(e.message); if (/quá lượt/.test(e.message)) break; } }
+    throw new Error([...new Set(why)].join(' / '));
+  }
+  async function get(u, extra) {
     const c = new AbortController(), t = setTimeout(() => c.abort(), 60000);
     try {
-      const r = await fetch('https://r.jina.ai/' + u, { signal: c.signal, headers: { Accept: 'application/json', 'X-Engine': engine, 'X-Respond-With': 'html', 'X-No-Cache': 'true' } });
+      const r = await fetch('https://r.jina.ai/' + u, { signal: c.signal, headers: { Accept: 'application/json', 'X-Respond-With': 'html', 'X-No-Cache': 'true', ...extra } });
       let j = {}; try { j = await r.json(); } catch (e) {}
       if (r.status === 429) throw new Error('Dịch vụ đọc trang đang quá lượt. Chờ một phút rồi thử lại.');
       const d = j.data || {};
@@ -36,7 +41,7 @@
     const rb = {};
     for (let i = 0; i < list.length; i++) {
       const u = list[i], o = new URL(u).origin; $('k-st').hidden = false; $('k-stt').textContent = 'Đang kiểm tra ' + (i + 1) + '/' + list.length + ': ' + u;
-      const [a, b, r] = await Promise.all([get(u, 'direct').catch(x => x), get(u, 'browser').catch(x => x), rb[o] || (rb[o] = get(o + '/robots.txt', 'direct').catch(x => x))]);
+      const [a, b, r] = await Promise.all([get(u, { 'X-Engine': 'direct' }).catch(x => x), full(u).catch(x => x), rb[o] || (rb[o] = get(o + '/robots.txt', { 'X-Engine': 'direct' }).catch(x => x))]);
       if (id !== run) return;
       $('k-out').insertAdjacentHTML('beforeend', card(u, a, b, r));
     }
@@ -61,6 +66,7 @@
     const noidx = /noindex/i.test(A.robots) ? A.robots : '', jsn = !noidx && /noindex/i.test(B.robots);
     return '<section class="kq"><h2>' + esc(u) + '</h2><p class="vd ' + v[0] + '">' + v[1] + '</p>'
       + (c.pct !== null && !fail(a) ? '<div class="meter" role="img" aria-label="Bot AI đọc được ' + c.pct + '%"><i class="' + v[0] + '" style="width:' + c.pct + '%"></i></div><p><b>' + c.pct + '%</b> chữ trên trang có sẵn trong HTML. ' + (c.pct >= 90 ? 'ChatGPT, Claude, Perplexity đọc được gần như đủ.' : 'ChatGPT, Claude, Perplexity chỉ thấy phần này. Google chạy được JavaScript nên Gemini, AI Overviews vẫn có thể thấy đủ.') + '</p>' : '')
+      + (fail(b) ? '<p>Không lấy được bản đã chạy JavaScript nên chưa so sánh được: ' + esc(b.message) + '</p><p>HTML có sẵn ' + nf(c.a.words) + ' chữ' + (c.a.words < 80 ? ', rất ít, nhiều khả năng nội dung cần JavaScript mới hiện' : '') + '.</p>' : '')
       + (cite.length ? '<p class="note2"><b>robots.txt đang chặn:</b> ' + esc(cite.map(x => x.n).join(', ')) + '. Các bot này quyết định việc được dẫn nguồn.</p>' : '')
       + (noidx ? '<p class="note2"><b>Trang đang noindex</b> (' + esc(noidx) + '), công cụ tìm kiếm sẽ bỏ qua trang này.</p>' : '') + (jsn ? '<p class="note2"><b>JavaScript đang thêm noindex</b> vào trang.</p>' : '')
       + (c.b ? '<h3>AI thấy gì, người dùng thấy gì</h3><div class="lt"><table><thead><tr><th></th><th scope="col">ChatGPT, Claude, Perplexity</th><th scope="col">Người dùng, Google</th></tr></thead><tbody>'
