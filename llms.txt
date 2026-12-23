@@ -46,6 +46,7 @@
 - [Горизонтальное видео в вертикальное и наоборот](https://phanminhhoang-seo.github.io/ru/tools/video-aspect-ratio-converter/): Переведите горизонтальное видео в вертикальное для TikTok, Reels и Shorts или наоборот, а также в квадрат и 4:5. Звук сохраняется, видео не загружается на сервер.
 
 ## Bài viết
+- [Thuê chuyên gia GEO: hai con số nên đưa họ xem trước buổi gặp](https://phanminhhoang-seo.github.io/blog/thue-chuyen-gia-geo/): 126 phiên từ AI có hơn 41 phiên? Cách đọc hai bảng GA4 thật và ba câu nên hỏi người làm GEO trước khi ký hợp đồng.
 - [Local AI là gì? Cách vận hành và cấu hình thực tế](https://phanminhhoang-seo.github.io/blog/local-ai-la-gi/): Tìm hiểu Local AI là gì, sự khác biệt so với Cloud AI, yêu cầu VRAM theo từng nhóm mô hình và các công cụ chạy AI cục bộ phổ biến năm 2026.
 - [Thử nghiệm BM25 tiếng Việt: 30 câu hỏi, 682 đoạn văn, đoạn nào được chọn?](https://phanminhhoang-seo.github.io/blog/thu-nghiem-bm25-tieng-viet/): Chia 55 trang thành 682 đoạn, hỏi 30 câu. Đoạn mất tiêu đề tụt từ 28 xuống 21 câu đúng, gõ không dấu còn 20. Có script và dữ liệu để chạy lại.
 - [Audit GEO thực tế trên chính website này: 27 điểm, 99 trang, trước và sau khi sửa](https://phanminhhoang-seo.github.io/blog/audit-geo-thuc-te/): Audit GEO website này bằng script: 27 điểm, 99 trang. Từ 16 lên 22 điểm đạt, sửa 16 lỗi, 25 lỗi còn lại và lý do chưa sửa. Có script để chạy lại.
